@@ -1,9 +1,23 @@
 ---
 title: 关于我
+role: 软件工程师、独立研究者
+description: 我叫肖文轩，笔名秋月佑空。一名软件工程师，也是一名独立研究者。这里存放着一些未成体系的思考，以及，论文与代码之外的生活。
 avatar: ""
 showAvatar: true
+steam: https://steamcommunity.com/profiles/76561198848545430/
+research:
+  - ANN
+  - 数据库
+  - 向量量化
+  - 计算机理论
+  - AI4Math
+hobbies: 游戏与音乐，热爱与生活
 ---
 
-我是秋月佑空（Wenxuan Xiao），一名独立研究者。我在 Astrmira 研究向量检索与数据系统，主要参与 [TriviumDB](https://github.com/Astrmira/TriviumDB) 和 [infOS](https://github.com/Astrmira/infOS) 的开发。
+我叫肖文轩，笔名秋月佑空。一名软件工程师，也是一名独立研究者...
 
-在这里，我会记下论文里放不下的想法、写代码时做过的取舍，以及偶尔从屏幕前抬头看到的风景。
+我的探索历程，从Agent与数据库开始。但研究的深入，让我沿途走过向量检索、机器学习，再又深入了几何与数学的世界。
+
+如今，我与 Astrmira 的朋友们一起做研究、写软件；偶尔也试着回答一些，比我们年长得多的问题。
+
+这里存放着一些未成体系的思考，以及，论文与代码之外的生活。

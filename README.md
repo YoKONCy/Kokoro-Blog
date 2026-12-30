@@ -29,7 +29,7 @@
 - **📝 管理后台** — 管理帖文、评论、站点、友链、关于页及首页内容，支持双向同步和确认发布
 - **🔍 站内搜索** — 按 `/` 搜索精选研究、项目和已发布的帖文
 - **💬 评论系统** — 原生评论模块，支持嵌套回复、IP 限流、审核管理
-- **🌐 双语简介** — [中文](https://youkong.life/about) 与 [English](https://youkong.life/about?lang=en) 可分别编辑和分享
+- **🌐 双语简介** — [中文](https://youkong.life/about?lang=zh) 与 [English](https://youkong.life/about?lang=en) 可分别编辑和分享
 - **🚀 一键初始化** — 部署后首次访问自动引导 `/setup` 向导，零命令行建表
 - **📱 响应式** — 从移动端到 4K 桌面端完美适配
 
@@ -156,7 +156,7 @@ npx wrangler deploy --keep-vars
 
 | 配置项 | 位置 | 说明 |
 |--------|------|------|
-| 站点名称 / Logo | `/admin` 后台设置 | 运行时可动态修改 |
+| 站点名称 / Logo | `src/content/site.json` 或 `/admin/settings` | `site.title` 用作页面标题后缀，`site.logo_text` 用于页头，`footer.motto_zh` 和 `footer.motto_en` 用于双语页脚 |
 | 管理员密码 | `/setup` 初始化时设定 | 密码验证数据仅保存在 D1 |
 | 首页插画 | `src/content/home.json` | 浅色和深色分别配置，默认使用夜景作为分享图 |
 | 研究与项目 | `src/content/home.json` | 编辑公开资料、论文、代码仓库，首页与搜索共用 |

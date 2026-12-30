@@ -2,6 +2,7 @@
 export const prerender = false;
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeading from '@/components/blog/PageHeading.astro';
+import AboutInterests from '@/components/blog/AboutInterests.astro';
 import Icon from '@/components/ui/Icon.astro';
 import ProfileAvatar from '@/components/ui/ProfileAvatar.astro';
 import { getDB } from '@/lib/cloudflare/env';
@@ -11,16 +12,18 @@ import { aboutPaths, getLocale, languages, locales, t } from '@/lib/i18n';
 
 const config = await loadSiteConfig(await getDB() ?? null);
 const { profile } = config.home;
-const locale = getLocale(Astro.url);
+const locale = getLocale(Astro.url, Astro.request.headers.get('Accept-Language'));
 const about = config.about[locale];
 const { html } = await renderMarkdown(about.content);
 Astro.response.headers.set('Content-Language', languages[locale].lang);
+if (!Astro.url.searchParams.has('lang')) Astro.response.headers.append('Vary', 'Accept-Language');
 const profiles = [
   [profile.organizationName, about.institute],
   [t('about.society', locale), about.society],
   ['GitHub', profile.github],
   ['Semantic Scholar', profile.scholar],
   ['ORCID', profile.orcid],
+  ...(about.steam ? [['Steam', about.steam]] : []),
 ];
 ---
 <BaseLayout title={about.title} description={about.description} config={config} locale={locale} alternates={aboutPaths}>
@@ -34,11 +37,14 @@ const profiles = [
       </nav>
     </PageHeading>
     <div class="about-grid">
-      <div class="prose" set:html={html} />
+      <div class="about-story">
+        <div class="prose" set:html={html} />
+        <AboutInterests locale={locale} research={about.research} hobbies={about.hobbies} />
+      </div>
       <aside class="profile-panel" aria-label={t('about.profiles', locale)}>
         <ProfileAvatar config={config} size={96} alt={profile.name} />
         <h2>{profile.name}</h2>
-        <p>{about.role}{config.get('site.logo_text') && <span> · {config.get('site.logo_text')}</span>}</p>
+        <p>{about.role}</p>
         {profiles.map(([label, url]) => (
           <a href={url} target="_blank" rel="noopener noreferrer">{label}<Icon name="external" size={15} /></a>
         ))}

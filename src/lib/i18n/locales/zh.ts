@@ -3,7 +3,7 @@
  */
 export default {
   // 站点
-  'site.title': '秋月佑空',
+  'site.title': '个人博客',
   'site.description': '我研究向量检索与数据系统，也为 AI 伙伴构建长期记忆。',
 
   // 导航
@@ -17,6 +17,8 @@ export default {
   'about.language': '关于页语言',
   'about.profiles': '个人主页',
   'about.society': '星芒研究社',
+  'about.research': '研究方向',
+  'about.hobbies': '我的爱好',
 
   // 博客
   'blog.readMore': '阅读全文',

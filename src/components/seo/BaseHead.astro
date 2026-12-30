@@ -22,9 +22,9 @@ const {
   noindex = false,
 } = Astro.props;
 
-const { scenes, profile } = config.home;
+const { scenes } = config.home;
 const siteTitle = config.get('site.title');
-const pageTitle = getPageTitle(title, locale === 'en' ? profile.name : siteTitle);
+const pageTitle = getPageTitle(title, siteTitle);
 const pageDescription = description || config.get('site.description');
 const pageImage = new URL(image || scenes.dark.src, Astro.url.origin).href;
 const canonical = canonicalUrl || (alternates ? new URL(alternates[locale], Astro.url.origin).href : Astro.url.href);
@@ -42,7 +42,7 @@ const canonical = canonicalUrl || (alternates ? new URL(alternates[locale], Astr
 {alternates && locales.map(code => (
   <link rel="alternate" hreflang={languages[code].lang} href={new URL(alternates[code], Astro.url.origin).href} />
 ))}
-{alternates && <link rel="alternate" hreflang="x-default" href={new URL(alternates.zh, Astro.url.origin).href} />}
+{alternates && <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, Astro.url.origin).href} />}
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
 <!-- Open Graph -->

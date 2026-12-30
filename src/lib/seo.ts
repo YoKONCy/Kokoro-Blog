@@ -37,8 +37,7 @@ export const SITE = {
  * 生成页面完整标题
  */
 export function getPageTitle(pageTitle?: string, siteTitle = SITE.title): string {
-  if (!pageTitle) return siteTitle;
-  return `${pageTitle} | ${siteTitle}`;
+  return `${pageTitle?.trim() || _t('nav.home')} | ${siteTitle}`;
 }
 
 /**

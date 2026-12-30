@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | 帖文、正文、日期、标签、摘要、封面地址 | `blog/年份/短名.md` | `/admin/posts` |
 | 草稿 | `drafts/年份/短名.md` | `/admin/posts` |
-| 中文简介、共用头像地址和显示开关 | `about.md` | `/admin/about` |
-| 英文简介、英文身份、分享摘要与英文主页地址 | `about.en.md` | `/admin/about` |
+| 中文简介、研究与爱好、共用头像和 Steam 个人主页 | `about.md` | `/admin/about` |
+| 英文简介、研究与爱好、英文官网和学术主页 | `about.en.md` | `/admin/about` |
 | 站名、Logo 文字、首页署名和简介、页脚、评论频率限制 | `site.json` | `/admin/settings` |
 | 个人链接、英文签名、封面、作品、项目协作说明和论文 | `home.json` | `/admin/home` |
 | 友链、头像地址和排序 | `links.json` | `/admin/links` |
@@ -15,12 +15,19 @@
 
 ## 编辑关于页
 
-中文地址是 `/about`，英文地址是 `/about?lang=en`。可以直接分享对应链接。语言选择仅影响关于页。
+访问 `/about` 时按浏览器语言偏好选择中英文，未匹配到支持的语言时使用英文。分享中文版用 `/about?lang=zh`，英文版用 `/about?lang=en`。链接里的语言优先，未知语言参数使用英文。其他页面不受影响。
 
 - 两份原稿分别维护标题 `title` 和 Markdown 正文。修改一种语言后，另一种语言保留原文。翻译需要在对应原稿中编辑。
-- 中文身份和主页链接来自 `home.json` 的 `profile`，中文摘要来自 `site.json` 的 `site.description`。头像由 `about.md` 统一管理。
-- 英文文件头的 `role` 和 `description` 分别用于个人资料和分享摘要。可通过 `institute` 和 `society` 指定英文官网与学术主页，省略这两个字段时沿用首页链接。
+- 两份文件头的 `role` 和 `description` 分别用于身份和分享摘要。中文版省略这两项时沿用首页身份和站点简介。英文版的 `institute` 和 `society` 可以覆盖默认官网与学术主页。
+- `research` 是按顺序排列的研究方向列表，后台每行一项。`hobbies` 保存一句爱好描述，页面自动添加引号。任一项留空就会隐藏对应段落。
+- 两种语言共用 `about.md` 里的头像和 `steam` 地址。要隐藏 Steam 链接，在后台清空地址或删除对应字段。
 - 两种语言可以在后台分别预览，一次保存。双向同步按文件比较冲突。
+
+## 网站标题和署名
+
+`site.json` 中的 `site.title` 是网页标题后缀和 RSS 频道名称。首页标题按「首页 | 个人博客」的格式生成。`site.logo_text` 控制页头左上角文字，`hero.title` 控制首页大字署名。
+
+页脚左侧的两行题句分别来自 `footer.motto_zh` 和 `footer.motto_en`，当前页面的语言排在上方。`footer.text` 仅控制版权文字。这些字段均可在 `/admin/settings` 修改。
 
 ## 新写或修改一篇帖文
 

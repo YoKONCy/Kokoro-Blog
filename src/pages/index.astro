@@ -20,7 +20,7 @@ const { scenes, profile } = config.home;
 const { items: posts } = await getPublishedPosts(db, 5);
 ---
 
-<BaseLayout title="" description={config.get('site.description')} config={config}>
+<BaseLayout title="首页" description={config.get('site.description')} config={config}>
   <section class="study" aria-labelledby="author-name">
     <div class="study-backdrop" aria-hidden="true">
       <div class="study-scene">

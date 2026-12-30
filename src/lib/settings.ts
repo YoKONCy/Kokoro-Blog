@@ -8,6 +8,7 @@ export interface SiteConfig {
   home: Home;
   about: Record<Locale, {
     title: string; content: string; description: string; role: string; institute: string; society: string;
+    research: string[]; hobbies: string; steam?: string;
   }>;
   get(key: string): string;
   getCommentLimit(): { maxCount: number; windowSeconds: number };
@@ -29,11 +30,11 @@ export async function loadSiteConfig(db: D1Database | null): Promise<SiteConfig>
     home,
     about: {
       zh: {
-        title: about.title, content: about.content, description: site['site.description'],
-        role: profile.role, institute: profile.institute, society: profile.society,
+        ...about, description: about.description ?? site['site.description'],
+        role: about.role ?? profile.role, institute: profile.institute, society: profile.society,
       },
       en: {
-        ...aboutEn, institute: aboutEn.institute ?? profile.institute, society: aboutEn.society ?? profile.society,
+        ...aboutEn, steam: about.steam, institute: aboutEn.institute ?? profile.institute, society: aboutEn.society ?? profile.society,
       },
     },
     get: key => values[key] ?? '',

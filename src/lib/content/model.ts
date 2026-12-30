@@ -95,7 +95,9 @@ const integer = (max: number) => z.string().regex(/^[1-9]\d*$/, '请填写正整
   .refine(n => Number(n) <= max, '数值超出范围');
 export const siteSchema = z.strictObject({
   'site.title': text, 'site.logo_text': z.string(), 'site.description': z.string(),
-  'hero.title': z.string(), 'hero.description': z.string(), 'footer.text': z.string(),
+  'hero.title': z.string(), 'hero.description': z.string(),
+  'footer.motto_zh': z.string().trim().default(''), 'footer.motto_en': z.string().trim().default(''),
+  'footer.text': z.string(),
   'comment.tpm_limit': integer(100), 'comment.tpm_window': integer(86400),
 });
 const identifier = z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/, '请使用字母、数字、下划线或连字符作为标识');
@@ -103,11 +105,15 @@ const linkSchema = z.strictObject({
   id: identifier.optional(), name: text, url,
   avatar: asset.nullish(), description: z.string().nullish(), sort_order: z.number().int().optional(),
 });
-const aboutSchema = z.object({
-  title: text, avatar: asset.default(''), showAvatar: z.boolean().default(true),
+const aboutFields = z.object({
+  title: text, research: z.array(text).default([]), hobbies: z.string().trim().default(''),
 });
-const englishAboutSchema = z.object({
-  title: text, role: text, description: text.max(500),
+const aboutSchema = aboutFields.extend({
+  role: text.optional(), description: text.max(500).optional(),
+  avatar: asset.default(''), showAvatar: z.boolean().default(true), steam: url.optional(),
+});
+const englishAboutSchema = aboutFields.extend({
+  role: text, description: text.max(500),
   institute: url.optional(), society: url.optional(),
 });
 const date = z.string().refine(value => {

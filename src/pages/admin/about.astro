@@ -35,7 +35,7 @@ const profileLinks = [
     <form method="post">
       <input type="hidden" name="version" value={version} />
       <section class="admin-settings-panel">
-        <h2 class="admin-settings-panel-title">共用头像</h2>
+        <h2 class="admin-settings-panel-title">共用资料</h2>
         <label class="admin-form-label" for="about-avatar">自定义头像地址</label>
         <input type="text" inputmode="url" spellcheck="false" id="about-avatar" name="setting.about.avatar"
           class="admin-form-input" value={value('setting.about.avatar', about.avatar)} placeholder="/images/me.webp 或 https://…" />
@@ -43,6 +43,9 @@ const profileLinks = [
         <label class="admin-avatar-choice">
           <input type="checkbox" name="setting.about.show_avatar" checked={showAvatar} /> 显示头像
         </label>
+        <label class="admin-form-label" for="about-steam">Steam 个人主页</label>
+        <input type="url" id="about-steam" name="setting.about.steam" class="admin-form-input" spellcheck="false"
+          value={value('setting.about.steam', about.steam)} placeholder="留空隐藏 Steam 链接" />
       </section>
 
       {locales.map(locale => {
@@ -54,32 +57,29 @@ const profileLinks = [
           <section class="admin-settings-panel" data-about-editor>
             <h2 class="admin-settings-panel-title">{english ? '英文简介' : '中文简介'}</h2>
             <div class="admin-form-row">
-              <div class:list={['admin-form-group', { 'admin-content-wide': !english }]}>
+              <div class="admin-form-group">
                 <label class="admin-form-label" for={prefix + 'title'}>标题</label>
                 <input id={prefix + 'title'} name={prefix + 'title'} class="admin-form-input" lang={lang}
                   value={value(prefix + 'title', doc.title)} required />
               </div>
-              {english && (
-                <>
-                  <div class="admin-form-group">
-                    <label class="admin-form-label" for="about-role-en">英文身份</label>
-                    <input id="about-role-en" name="setting.about.en.role" class="admin-form-input" lang="en"
-                      value={value('setting.about.en.role', aboutEn.role)} required />
-                  </div>
-                  <div class="admin-form-group admin-content-wide">
-                    <label class="admin-form-label" for="about-desc-en">英文分享摘要</label>
-                    <textarea id="about-desc-en" name="setting.about.en.description" lang="en" class="admin-form-textarea"
-                      rows="2" maxlength="500" required>{value('setting.about.en.description', aboutEn.description)}</textarea>
-                  </div>
-                  {profileLinks.map(({ key, label, current }) => (
-                    <div class="admin-form-group">
-                      <label class="admin-form-label" for={prefix + key}>{label}</label>
-                      <input type="url" id={prefix + key} name={prefix + key} class="admin-form-input" spellcheck="false"
-                        value={value(prefix + key, current)} placeholder="留空沿用首页链接" />
-                    </div>
-                  ))}
-                </>
-              )}
+              <div class="admin-form-group">
+                <label class="admin-form-label" for={prefix + 'role'}>身份</label>
+                <input id={prefix + 'role'} name={prefix + 'role'} class="admin-form-input" lang={lang}
+                  value={value(prefix + 'role', doc.role)} required={english} placeholder={english ? undefined : '留空沿用首页身份'} />
+              </div>
+              <div class="admin-form-group admin-content-wide">
+                <label class="admin-form-label" for={prefix + 'description'}>分享摘要</label>
+                <textarea id={prefix + 'description'} name={prefix + 'description'} lang={lang} class="admin-form-textarea"
+                  rows="2" maxlength="500" required={english} placeholder={english ? undefined : '留空沿用站点简介'}
+                >{value(prefix + 'description', doc.description)}</textarea>
+              </div>
+              {english && profileLinks.map(({ key, label, current }) => (
+                <div class="admin-form-group">
+                  <label class="admin-form-label" for={prefix + key}>{label}</label>
+                  <input type="url" id={prefix + key} name={prefix + key} class="admin-form-input" spellcheck="false"
+                    value={value(prefix + key, current)} placeholder="留空沿用首页链接" />
+                </div>
+              ))}
             </div>
             <div class="about-actions">
               <label class="admin-form-label" for={prefix + 'content'}>正文（Markdown）</label>
@@ -90,6 +90,19 @@ const profileLinks = [
               class="admin-form-textarea admin-source" rows="9">{value(prefix + 'content', doc.content)}</textarea>
             <div class="admin-about-preview post-content prose" id={'about-preview-' + locale}
               lang={lang} data-rendered hidden aria-live="polite"></div>
+            <div class="admin-form-row about-interests">
+              <div class="admin-form-group">
+                <label class="admin-form-label" for={prefix + 'research'}>研究方向（每行一项）</label>
+                <textarea class="admin-form-textarea" id={prefix + 'research'} name={prefix + 'research'}
+                  lang={lang} rows="5">{value(prefix + 'research', doc.research.join('\n'))}</textarea>
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-form-label" for={prefix + 'hobbies'}>我的爱好</label>
+                <textarea class="admin-form-textarea" id={prefix + 'hobbies'} name={prefix + 'hobbies'}
+                  lang={lang} rows="3">{value(prefix + 'hobbies', doc.hobbies)}</textarea>
+                <p class="admin-form-help">引号会自动添加。研究方向和爱好留空时分别隐藏。</p>
+              </div>
+            </div>
           </section>
         );
       })}
@@ -102,6 +115,7 @@ const profileLinks = [
 
 <style>
   .about-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+  .about-interests, .admin-avatar-choice + label { margin-top: 1.25rem; }
   [data-about-editor] .about-actions { justify-content: space-between; margin-bottom: .6rem; }
   [data-about-editor] [hidden] { display: none; }
 </style>

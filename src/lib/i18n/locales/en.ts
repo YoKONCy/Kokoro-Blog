@@ -5,5 +5,7 @@ export default {
   'about.language': 'Page language',
   'about.profiles': 'Profiles',
   'about.society': 'Astrmira Research Society',
+  'about.research': 'What am I researching?',
+  'about.hobbies': 'What are my hobbies?',
   'common.skip': 'Skip to content',
 } as const satisfies Partial<Messages>;

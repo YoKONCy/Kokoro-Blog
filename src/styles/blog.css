@@ -124,6 +124,8 @@
 .about-page .page-english:lang(zh) { font-style: normal; letter-spacing: .07em; padding-top: 0; }
 .about-page .page-english { white-space: nowrap; }
 .about-grid { display: grid; grid-template-columns: minmax(0,1fr) 215px; gap: 9%; align-items: start; }
+.about-story { min-width: 0; }
+.about-story .prose:lang(zh) { text-spacing-trim: trim-start; text-autospace: normal; }
 .about-grid .prose:lang(en) { font: 410 clamp(1.15rem, 1.6vw, 1.33rem)/1.7 var(--font-display); text-wrap: pretty; }
 .about-page .profile-panel a { overflow-wrap: anywhere; }
 @media (max-width: 530px) {
@@ -135,7 +137,6 @@
 .profile-panel { border-top: 1px solid var(--gold); padding-top: 1.4rem; }
 .profile-panel h2 { font: 400 2.38rem/1.15 "Allura", var(--font-display); color: var(--gold); }
 .profile-panel p { color: var(--color-text-muted); font-size: .9rem; margin: .4rem 0 1.25rem; text-wrap: balance; }
-.profile-panel p span { white-space: nowrap; }
 .profile-panel a { display: flex; justify-content: space-between; align-items: center; gap: .45rem; padding-block: .7rem; font-size: .92rem; border-top: 1px solid var(--rule); }
 @media (max-width: 760px) {
   .about-grid, .friends { grid-template-columns: 1fr; row-gap: 0; }

@@ -40,11 +40,12 @@ const all = submitted
         <div class="admin-form-group">
           <label class="admin-form-label" for="s-site-title">网站标题</label>
           <input type="text" id="s-site-title" name="setting.site.title" class="admin-form-input" value={all['site.title']} />
+          <p class="admin-form-help">用作页面标题的后缀和 RSS 频道名称。首页标题为「首页 | {all['site.title']}」。</p>
         </div>
         <div class="admin-form-group">
           <label class="admin-form-label" for="s-site-logo">Logo 文字</label>
           <input type="text" id="s-site-logo" name="setting.site.logo_text" class="admin-form-input" value={all['site.logo_text']} />
-          <p class="admin-form-help">左上角显示的文字，可独立于网站标题</p>
+          <p class="admin-form-help">在页头左上角显示，可独立于网站标题和页脚修改。</p>
         </div>
         <div class="admin-form-group">
           <label class="admin-form-label" for="s-site-desc">网站描述</label>
@@ -64,8 +65,23 @@ const all = submitted
           <input type="text" id="s-hero-desc" name="setting.hero.description" class="admin-form-input" value={all['hero.description']} />
           <p class="admin-form-help">显示在英文签名下方</p>
         </div>
+      </div>
+
+      <div class="admin-settings-panel">
+        <h3 class="admin-settings-panel-title">页脚</h3>
+        <div class="admin-form-row">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="s-motto-zh">中文题句</label>
+            <input type="text" id="s-motto-zh" name="setting.footer.motto_zh" class="admin-form-input" value={all['footer.motto_zh']} />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="s-motto-en">英文题句</label>
+            <input type="text" id="s-motto-en" lang="en" name="setting.footer.motto_en" class="admin-form-input" value={all['footer.motto_en']} />
+          </div>
+        </div>
+        <p class="admin-form-help">当前页面的语言排在上方。只填写一句时单独显示，全部留空时沿用页头文字。</p>
         <div class="admin-form-group">
-          <label class="admin-form-label" for="s-footer">页脚文字</label>
+          <label class="admin-form-label" for="s-footer">版权文字</label>
           <input type="text" id="s-footer" name="setting.footer.text" class="admin-form-input" value={all['footer.text']} />
         </div>
       </div>

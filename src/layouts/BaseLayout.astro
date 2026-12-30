@@ -52,7 +52,7 @@ const hasMarkdown = !!seoProps.article || Astro.url.pathname.replace(/\/$/, '') 
     <main class:list={['main-content', { 'is-admin-root': hideHeaderFooter }]} id="main-content" tabindex="-1">
       <slot />
     </main>
-    {!hideHeaderFooter && <Footer config={config} />}
+    {!hideHeaderFooter && <Footer config={config} locale={locale} />}
     <LoadingBar />
     {hasMarkdown && (
       <>

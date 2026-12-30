@@ -42,13 +42,20 @@ test('Markdown 保留正文、未知字段与注释，草稿不因缺少标志�
   assert.throws(() => parsePost('blog/a.md', post.replace('2026-10-12', '2026-02-31')), /日期/);
 });
 
-test('关于页的语言参数仅影响本次请求，未知语言回退到中文', () => {
-  const resolveLanguage = path => getLocale(new URL(path, 'https://example.org'));
-  assert.equal(resolveLanguage(aboutPaths.en), 'en');
-  assert.equal(resolveLanguage(aboutPaths.zh), 'zh');
-  assert.equal(resolveLanguage('/about/?lang=en'), 'en');
-  assert.equal(resolveLanguage('/about?lang=fr'), 'zh');
-  assert.equal(resolveLanguage('/blog?lang=en'), 'zh');
+test('关于页优先使用显式语言，其次按请求头协商，未匹配时使用英文', () => {
+  const resolveLanguage = (path, header) => getLocale(new URL(path, 'https://example.org'), header);
+  assert.equal(resolveLanguage(aboutPaths.en, 'zh-CN'), 'en');
+  assert.equal(resolveLanguage(aboutPaths.zh, 'en-GB'), 'zh');
+  assert.equal(resolveLanguage('/about/?lang=zh-Hant'), 'zh');
+  assert.equal(resolveLanguage('/about?lang=fr', 'zh-CN'), 'en');
+  assert.equal(resolveLanguage('/about?lang=', 'zh'), 'en');
+  assert.equal(resolveLanguage('/about', 'en-US;q=0.5,zh-CN;q=0.9'), 'zh');
+  assert.equal(resolveLanguage('/about', 'zh-TW;q=0.3,en'), 'en');
+  assert.equal(resolveLanguage('/about', 'ZH-hans, en'), 'zh');
+  assert.equal(resolveLanguage('/about', 'zh;q=0,*;q=0.1'), 'en');
+  assert.equal(resolveLanguage('/about', 'fr-CA, ja'), 'en');
+  assert.equal(resolveLanguage('/about'), 'en');
+  assert.equal(resolveLanguage('/blog?lang=en', 'en'), 'zh');
 });
 
 test('中英文原稿独立保存和合并，译稿不计入帖文', () => {
@@ -59,7 +66,9 @@ test('中英文原稿独立保存和合并，译稿不计入帖文', () => {
   form.set('setting.about.avatar', about.avatar);
   if (about.showAvatar) form.set('setting.about.show_avatar', 'on');
   form.set('setting.about.content', about.content.replaceAll('\n', '\r\n'));
-  for (const [key, value] of Object.entries(aboutEn)) form.set('setting.about.en.' + key, value);
+  for (const [key, value] of Object.entries(aboutEn)) {
+    form.set('setting.about.en.' + key, Array.isArray(value) ? value.join('\n') : value);
+  }
   assert.deepEqual(editAbout(form, parseFiles(base), base), {});
   form.set('setting.about.en.content', 'A new paragraph.\r\n');
   form.set('setting.about.en.society', '');
@@ -78,6 +87,42 @@ test('中英文原稿独立保存和合并，译稿不计入帖文', () => {
   assert.throws(() => assertPath('about.fr.md'));
   form.set('setting.about.en.institute', 'javascript:void(0)');
   assert.throws(() => parseFiles(applyChanges(base, editAbout(form, parseFiles(base), base))), /about\.en\.md/);
+});
+
+test('研究方向、爱好和共用资料能从表单无损回写到各自的 Markdown 文件', () => {
+  const library = parseFiles(base);
+  const { about, aboutEn } = library;
+  const form = new FormData();
+  for (const [prefix, doc] of [['setting.about.', about], ['setting.about.en.', aboutEn]]) {
+    for (const [key, value] of Object.entries(doc)) {
+      if (key === 'showAvatar') {
+        if (value) form.set(prefix + 'show_avatar', 'on');
+      } else if (value != null) {
+        form.set(prefix + key, Array.isArray(value) ? value.join('\r\n') : value);
+      }
+    }
+  }
+  assert.deepEqual(editAbout(form, library, base), {});
+  form.set('setting.about.research', ' 图谱 \r\n\r\n检索 ');
+  form.set('setting.about.hobbies', '音乐');
+  form.set('setting.about.steam', 'https://steamcommunity.com/id/example/');
+  const changes = editAbout(form, library, base);
+  assert.deepEqual(Object.keys(changes), ['about.md']);
+  const saved = parseFiles(applyChanges(base, changes));
+  assert.deepEqual(saved.about.research, ['图谱', '检索']);
+  assert.equal(saved.about.hobbies, '音乐');
+  assert.equal(saved.about.steam, 'https://steamcommunity.com/id/example/');
+  assert.equal(saved.about.content, about.content);
+  assert.deepEqual(saved.aboutEn, aboutEn);
+  form.set('setting.about.steam', 'javascript:void(0)');
+  assert.throws(() => parseFiles(applyChanges(base, editAbout(form, library, base))), /about\.md/);
+  form.set('setting.about.steam', '');
+  form.set('setting.about.en.research', '');
+  form.set('setting.about.en.hobbies', '');
+  const cleared = parseFiles(applyChanges(base, editAbout(form, library, base)));
+  assert.equal(cleared.about.steam, undefined);
+  assert.deepEqual(cleared.aboutEn.research, []);
+  assert.equal(cleared.aboutEn.hobbies, '');
 });
 
 test('同步只接受规定的内容目录与站点字段', () => {

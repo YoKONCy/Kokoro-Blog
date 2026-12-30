@@ -1,12 +1,18 @@
 ---
-interface Props { label: string }
-const { label } = Astro.props;
+import { languages, type Locale } from '@/lib/i18n';
+interface Props { label: string; locale?: Locale; translation?: string }
+const { label, locale = 'zh', translation } = Astro.props;
+const hasHan = /\p{Script=Han}/u.test(label);
+const other = locale === 'zh' ? 'en' : 'zh';
 ---
-<a href="/" class="brand" aria-label={label + '，首页'}>
+<a href="/" class="brand" lang={languages[locale].lang} aria-label={label + (locale === 'en' ? ', Home' : '，首页')}>
   <svg viewBox="0 0 44 44" width="40" height="40" fill="none" aria-hidden="true">
     <path d="M30 32A15 15 0 0 1 16 6a16 16 0 0 0 14 26" fill="currentColor"/>
     <ellipse cx="22" cy="23" rx="21" ry="6.4" transform="rotate(-31 22 23)" stroke="var(--gold)" stroke-width="1.2"/>
     <path class="brand-star" d="M29 4q1 9 8 10-7 1-8 10-1-9-8-10 7-1 8-10" fill="var(--gold)"/>
   </svg>
-  <span>{label}</span>
+  <span class:list={{ 'brand-han': hasHan }}>
+    {label}
+    {translation && <small lang={languages[other].lang}>{translation}</small>}
+  </span>
 </a>
