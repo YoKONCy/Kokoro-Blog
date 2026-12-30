@@ -2,11 +2,11 @@
 /**
  * ToastContainer — 全局非模态通知气泡
  * 提供 window.showToast(message, type?) 全局 API
- * 样式位于 src/styles/toast.css，与全局 Glassmorphism 2.0 风格严格对齐
+ * 样式位于 src/styles/toast.css
  */
 ---
 
-<div class="toast-container" id="toast-container" transition:persist></div>
+<div class="toast-container" id="toast-container" aria-live="polite" transition:persist></div>
 
 <script>
   interface ToastOptions {
@@ -26,29 +26,26 @@
       const type = options?.type || 'info';
       const duration = options?.duration || 3000;
 
-      // 极简标签，替代花哨的颜文字/日文
       const titles: Record<string, string> = {
-        success: 'SUCCESS',
-        error: 'ERROR',
-        warning: 'WARNING',
-        info: 'INFO',
+        success: '成功',
+        error: '错误',
+        warning: '注意',
+        info: '提示',
       };
 
       const toast = document.createElement('div');
       toast.className = `toast toast-${type}`;
-      
-      // 与主页面高度统一的极简毛玻璃卡片结构
-      // 左侧发光彩带和右上角 ✦ 水印由 CSS ::before 和 ::after 提供
+
       toast.innerHTML = `
         <div class="toast-content">
           <span class="toast-title">${titles[type]}</span>
-          <span class="toast-message">${message}</span>
+          <span class="toast-message"></span>
         </div>
         <button class="toast-close" aria-label="关闭">×</button>
         <div class="toast-progress" style="animation-duration: ${duration}ms;"></div>
       `;
 
-      let isPaused = false;
+      toast.querySelector('.toast-message')!.textContent = message;
       let remaining = duration;
       let startTime = Date.now();
       let timerId: any;
@@ -77,7 +74,6 @@
 
       // 鼠标悬停暂停动画和计时器
       toast.addEventListener('mouseenter', () => {
-        isPaused = true;
         clearTimeout(timerId);
         remaining -= Date.now() - startTime;
         const progress = toast.querySelector('.toast-progress') as HTMLElement;
@@ -87,7 +83,6 @@
       });
 
       toast.addEventListener('mouseleave', () => {
-        isPaused = false;
         startTime = Date.now();
         startTimer();
         const progress = toast.querySelector('.toast-progress') as HTMLElement;

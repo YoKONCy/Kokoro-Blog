@@ -1,0 +1,94 @@
+---
+export const prerender = false;
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { getCloudflareEnv } from '@/lib/cloudflare/env';
+import { getState, problem } from '@/lib/content/store';
+import { diffFiles } from '@/lib/content/model';
+import { reviewChanges, syncVersion } from '@/lib/content/sync';
+import { field } from '@/lib/content/admin';
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+const { DB, BLOG_CONTENT_TOKEN } = await getCloudflareEnv();
+const local = import.meta.env.DEV;
+const enabled = typeof BLOG_CONTENT_TOKEN === 'string' && /^[!-~]{32,}$/.test(BLOG_CONTENT_TOKEN);
+let state = await getState(DB);
+let message = '';
+let error = false;
+if (Astro.request.method === 'POST' && DB && !local) {
+  try {
+    const form = await Astro.request.formData();
+    const action = field(form, 'action');
+    if (!form.has('reviewed')) throw new Error('请先核对内容');
+    await reviewChanges(DB, state, field(form, 'version'), action);
+    state = await getState(DB);
+    message = action === 'publish' ? '已应用，草稿仍仅管理员可见。'
+      : action === 'discard' ? '已撤回这批待确认内容。' : '已处理冲突，原版本已归档。';
+  } catch (reason) {
+    error = true;
+    message = problem(reason);
+  }
+}
+const pending = Object.entries(diffFiles(state.live, state.working));
+const online = Object.keys(diffFiles(state.source, state.live));
+const conflicts = state.collisions;
+const items = conflicts.length ? conflicts : pending.map(([path, text]) => ({ path, text, layer: 'stage' }));
+---
+<AdminLayout title="内容同步">
+  <div class="admin-page">
+    <div class="admin-page-header"><h1 class="admin-page-title">内容同步</h1></div>
+    {message && <div class={`admin-toast admin-toast-${error ? 'error' : 'success'}`} role="status">{message}</div>}
+    <section class="admin-settings-panel">
+      <h2 class="admin-settings-panel-title">{local ? '正在直接编辑本地文件' : enabled ? '已启用双向同步' : '远程同步未配置'}</h2>
+      <p class="admin-content-hint">
+        {local ? '保存会直接写入 src/content。要与已部署的站点交换内容，在项目根目录执行同步命令。'
+        : enabled ? '同步命令会取回后台编辑，并把本地修改送到此处。确认前不会更新访客看到的内容。'
+        : '在 Worker 的私密变量中配置 BLOG_CONTENT_TOKEN，再按项目说明配置本机。未配置时仍可编辑和保存内容。'}
+      </p>
+      <p class="admin-content-hint"><code>npm run content:sync -- --dry-run</code> 查看差异　<code>npm run content:sync</code> 双向同步</p>
+      {online.length > 0 && (
+        <details>
+          <summary>相对部署版本有 {online.length} 个已保存的文件变动</summary>
+          <ul>{online.map(path => <li><code>{path}</code></li>)}</ul>
+        </details>
+      )}
+    </section>
+
+    {!local && (
+      <section>
+        <h2 class="admin-settings-panel-title">{conflicts.length ? '需要处理的版本冲突' : '待确认的修改'} · {items.length}</h2>
+        {conflicts.length > 0 && <p class="admin-content-hint">同一份原稿在部署和后台都发生了变化。当前按源码提供内容，冲突副本可重新放入待确认区。处理前请先核对两份原文。</p>}
+        {items.length === 0 && <p class="admin-content-hint">目前没有待确认的文件。</p>}
+        {items.map(({ path, text, layer }) => (
+          <details class="admin-settings-panel admin-content-group">
+            <summary>{text == null ? '移除' : path in state.live ? '修改' : '新增'}　{path}</summary>
+            <p class="admin-form-label">当前原稿</p>
+            <pre class="admin-source">{state.live[path] ?? '此文件尚不存在'}</pre>
+            <p class="admin-form-label">{layer === 'live' ? '原后台版本' : '待确认版本'}</p>
+            <pre class="admin-source">{text ?? '将移除此文件'}</pre>
+          </details>
+        ))}
+        {items.length > 0 && (
+          <form method="post">
+            <input type="hidden" name="version" value={syncVersion(state)} />
+            <label class="admin-avatar-choice">
+              <input type="checkbox" name="reviewed" required /> 已核对本批全部文件及删除项
+            </label>
+            <div class="admin-settings-actions">
+              {conflicts.length ? (
+                <>
+                  <button type="submit" class="admin-btn admin-btn-ghost" name="action" value="keep-source">保留源码</button>
+                  <button type="submit" class="admin-btn admin-btn-primary" name="action" value="restage">将冲突副本放入待确认区</button>
+                </>
+              ) : (
+                <>
+                  <button type="submit" class="admin-btn admin-btn-ghost" name="action" value="discard">撤回本批修改</button>
+                  <button type="submit" class="admin-btn admin-btn-primary" name="action" value="publish">应用本批修改</button>
+                </>
+              )}
+            </div>
+          </form>
+        )}
+      </section>
+    )}
+  </div>
+</AdminLayout>

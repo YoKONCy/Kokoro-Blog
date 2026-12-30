@@ -36,14 +36,14 @@
     // 图表内容区域
     var chartDiv = document.createElement('div');
     chartDiv.className = 'mermaid-chart';
-    chartDiv.textContent = 'Loading diagram...';
+    chartDiv.textContent = '正在生成图表…';
     wrapper.appendChild(chartDiv);
 
     // 折叠显示源码的 details
     var details = document.createElement('details');
     details.className = 'mermaid-source';
     var summary = document.createElement('summary');
-    summary.textContent = '📝 查看源码';
+    summary.textContent = '查看图表源码';
     details.appendChild(summary);
     var sourceCode = document.createElement('pre');
     var sourceCodeEl = document.createElement('code');
@@ -65,39 +65,72 @@
     .then(function(mod) {
       var mermaid = mod.default;
 
-      // 检测当前主题
-      var isDark = document.documentElement.classList.contains('dark');
+      if (!containers.some(item => item.el.isConnected)) return;
+      const root = document.documentElement;
+      let current;
+      let version = 0;
 
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: isDark ? 'dark' : 'default',
-        fontFamily: 'var(--font-sans)',
-        securityLevel: 'loose',
-        flowchart: {
-          htmlLabels: true,
-          curve: 'basis',
-          useMaxWidth: true,
-        },
-      });
+      // 图表会把颜色写进 SVG，换肤时用新的纸色和墨色重绘。
+      function renderCharts() {
+        const dark = root.classList.contains('dark');
+        if (current === dark) return;
+        current = dark;
+        const revision = ++version;
+        const style = getComputedStyle(root);
+        const color = name => style.getPropertyValue(name).trim();
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: 'base',
+          themeVariables: {
+            darkMode: dark,
+            background: color('--color-bg'),
+            primaryColor: color('--color-surface'),
+            primaryTextColor: color('--color-text'),
+            primaryBorderColor: color('--mineral'),
+            secondaryColor: color('--color-surface-raised'),
+            secondaryBorderColor: color('--heather'),
+            secondaryTextColor: color('--color-text'),
+            tertiaryColor: color('--color-bg'),
+            tertiaryBorderColor: color('--gold'),
+            tertiaryTextColor: color('--color-text'),
+            lineColor: color('--color-text-secondary'),
+            textColor: color('--color-text'),
+          },
+          fontFamily: 'var(--font-sans)',
+          securityLevel: 'loose',
+          flowchart: { htmlLabels: true, curve: 'basis', useMaxWidth: true },
+        });
 
-      // 逐个渲染
-      containers.forEach(function(item) {
-        mermaid.render(item.id, item.source)
-          .then(function(result) {
-            item.el.innerHTML = result.svg;
-            item.el.classList.add('rendered');
-          })
-          .catch(function(err) {
-            console.error('[Mermaid] 渲染失败:', err);
-            item.el.innerHTML = '<div class="mermaid-error">⚠️ 图表渲染失败</div>';
-            item.el.classList.add('error');
-          });
-      });
+        containers.forEach(item => {
+          mermaid.render(item.id + '-' + revision, item.source)
+            .then(result => {
+              if (version !== revision) return;
+              item.el.innerHTML = result.svg;
+              item.el.classList.remove('error');
+              item.el.classList.add('rendered');
+            })
+            .catch(err => {
+              if (version !== revision) return;
+              console.error('Mermaid 图表渲染失败', err);
+              item.el.textContent = '图表渲染失败';
+              item.el.classList.remove('rendered');
+              item.el.classList.add('error');
+            });
+        });
+      }
+
+      const observer = new MutationObserver(renderCharts);
+      observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+      document.addEventListener('astro:before-swap', () => {
+        version++;
+        observer.disconnect();
+      }, { once: true });
+      renderCharts();
     })
     .catch(function(err) {
       console.error('[Mermaid] 加载失败:', err);
       containers.forEach(function(item) {
-        item.el.innerHTML = '<div class="mermaid-error">⚠️ Mermaid 加载失败</div>';
+        item.el.innerHTML = '<div class="mermaid-error">Mermaid 加载失败</div>';
       });
     });
 })();

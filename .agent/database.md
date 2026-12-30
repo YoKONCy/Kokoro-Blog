@@ -58,7 +58,7 @@
 
 ### posts — 文章（Phase 5 新增）
 
-> 替代 Content Collections，所有文章数据存入 D1。
+> 以下是旧库兼容结构。当前编辑源为 `src/content`。`content_documents` 存放线上增量、确认前的修改及版本号，详见 `content-system.md`。
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -100,7 +100,7 @@ CREATE VIRTUAL TABLE posts_fts USING fts5(
 ### 搜索流程
 
 ```
-构建时 → 遍历所有文章 → 写入 D1 FTS5 表（通过构建脚本）
+旧版构建时 → 遍历所有文章 → 写入 D1 FTS5 表（通过构建脚本）
 用户搜索 → GET /api/search?q=keyword → D1 FTS5 MATCH → 返回高亮摘要
 ```
 

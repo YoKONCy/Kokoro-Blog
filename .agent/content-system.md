@@ -1,85 +1,11 @@
-# 内容管理 + Markdown 渲染
+# 内容协作
 
-## 内容存储（D1 数据库）
+编辑入口和同步流程见 [编辑指南](../src/content/README.md)。仓库中以 `src/content/` 为内容源。此前依赖 `D1 posts`、`links`、`posts_fts` 或 `site_settings` 的说明仅适用于旧版数据。不要用旧 CRUD 绕过文件版本保护。
 
-> ⚠️ Phase 5 已将内容管理从 Content Collections 迁移到 D1 数据库。
-> `src/content/` 目录保留用于构建时类型生成，但前台页面不再使用 `getCollection()`。
-
-所有文章存储在 D1 `posts` 表中，通过 `src/lib/cloudflare/d1.ts` 的 CRUD 函数访问：
-
-```typescript
-import { getPublishedPosts, getPublishedPostBySlug, parseTags } from '@/lib/cloudflare/d1';
-import { getDB } from '@/lib/cloudflare/env';
-
-const db = await getDB();
-// 分页查询：返回 { items, total }
-const { items: posts, total } = await getPublishedPosts(db, 12, 0);
-const post = await getPublishedPostBySlug(db, slug);
-```
-
-### 文章数据模型
-
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| slug | TEXT | URL 标识，如 `2026/hello-world` |
-| title | TEXT | 标题 |
-| description | TEXT | SEO 摘要 |
-| content | TEXT | Markdown 原文 |
-| hero_image | TEXT | 封面图（R2 URL） |
-| tags | TEXT | JSON 数组 `'["astro","blog"]'` |
-| status | TEXT | `draft` / `published` |
-
-## Markdown 运行时渲染
-
-文章 Markdown 不再由 Astro 构建时渲染，而是通过 `unified` 管线在 SSR 时实时处理：
-
-```typescript
-// src/lib/markdown.ts
-import { renderMarkdown } from '@/lib/markdown';
-
-const html = await renderMarkdown(post.content);
-```
-
-### 渲染管线插件
-
-```typescript
-// unified 管线配置
-remarkPlugins: [
-  remarkMath,              // 数学公式
-  remarkGfm,               // GitHub Flavored Markdown
-],
-rehypePlugins: [
-  rehypeSlug,              // 标题 anchor
-  rehypeAutolinkHeadings,  // 标题自动链接
-  rehypeKatex,             // 数学公式渲染
-  rehypePrettyCode,        // 代码块增强（行号、高亮行）
-]
-```
-
-## Content Collections（遗留，仅类型生成）
-
-配置文件：`src/content.config.ts`
-
-Content Collections 仍保留，但仅用于 Astro 构建时的类型生成。
-前台页面和管理后台均直接查询 D1 `posts` 表。
-
-## 站点配置（site_settings）
-
-关于页、首页 Hero、站点标题等动态配置存储在 `site_settings` 表中：
-
-```typescript
-import { loadSiteConfig } from '@/lib/settings';
-
-const config = await loadSiteConfig(db);
-const title = config.get('site.title');
-const aboutContent = config.get('about.content');
-```
-
-## 中文排版要点（prose.css）
-
-- 行高 1.85（中文需要比英文更大）
-- 代码块：圆角 + 发光边框（二次元风）
-- 图片：圆角 + 悬浮阴影
-- 链接：下划线滑入动画
-- 引用块：左侧彩色边框 + 淡色背景
-- 水平线：渐变彩虹线
+- `site.json` 保存站点名称、首页署名、简介、页脚和限流参数。`about.md` 保存 Markdown 自我介绍和头像配置。`home.json` 保存封面、作品、研究、个人链接和项目协作说明。`links.json` 保存友链。
+- `blog/**/*.md` 按文件相对路径确定 slug。`drafts/**/*.md` 始终为草稿，默认不进 Git 和部署包。保留现有 YAML 字段和文档标识。草稿与公开稿件不能共用同一 slug。
+- 本地运行 `npm run dev` 后，`scripts/dev-env.mjs` 用 Wrangler 模拟本地绑定，`src/lib/content/disk.ts` 读取文件、校验版本并保存原稿。生产使用 Cloudflare 适配器，`store.ts` 读取打包文档和 D1 变更。
+- `model.ts` 负责内容边界、文件解析和序列化。`posts.ts` 负责发布过滤、标签、检索、相邻帖文和编辑。`cloud.ts` 在事务内检查版本并区分生效与待确认的改动。`sync.ts` 比较上次同步记录、工作区和后台版本。
+- 开始改稿前，若已配置同步，可先运行 `npm run content:pull`。写完后运行 `npm run content:check`。使用 `npm run content:sync -- --dry-run` 查看方向，`npm run content:sync` 在授权范围内交换改动。冲突按指南合并。提交和发布由站长决定。
+- 变更同步逻辑后可用 `npm run content:test` 验证原稿往返、事务、冲突和旧库迁移。测试使用临时文件与独立本地 D1，未接入生产环境。
+- `src/lib/markdown.ts` 只在输出页面时渲染并清洗 Markdown。不要把渲染后的 HTML 回写成原稿。

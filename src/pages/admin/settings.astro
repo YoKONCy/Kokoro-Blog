@@ -6,43 +6,18 @@
 export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
-import { loadSiteConfig } from '@/lib/settings';
-import { setSettings } from '@/lib/cloudflare/d1';
 import { getDB } from '@/lib/cloudflare/env';
+import { editForm, field } from '@/lib/content/admin';
+import { pretty } from '@/lib/content/model';
 
 const db = await getDB();
-
-let message = '';
-let messageType = '';
-
-// 处理保存
-if (Astro.request.method === 'POST' && db) {
-  try {
-    const formData = await Astro.request.formData();
-    const settings: Record<string, string> = {};
-
-    // 收集所有 setting.* 字段
-    for (const [key, value] of formData.entries()) {
-      if (key.startsWith('setting.')) {
-        settings[key.replace('setting.', '')] = value.toString();
-      }
-    }
-
-    if (Object.keys(settings).length > 0) {
-      await setSettings(db, settings);
-      message = '设置已保存';
-      messageType = 'success';
-    }
-  } catch (e) {
-    message = '保存失败';
-    messageType = 'error';
-    console.error('[admin/settings] 保存失败:', e);
-  }
-}
-
-// 加载当前配置
-const config = await loadSiteConfig(db ?? null);
-const all = config.getAll();
+const { site, submitted, version, message, messageType } = await editForm(db, Astro.request, (form, content) => {
+  const next = Object.fromEntries(Object.keys(content.site).map(key => [key, field(form, 'setting.' + key)]));
+  return { 'site.json': pretty(next) };
+});
+const all = submitted
+  ? Object.fromEntries(Object.keys(site).map(key => [key, field(submitted, 'setting.' + key)]))
+  : site;
 ---
 
 <AdminLayout title="站点设置" description="管理站点基本信息">
@@ -58,6 +33,7 @@ const all = config.getAll();
     )}
 
     <form method="POST">
+      <input type="hidden" name="version" value={version} />
       <!-- 基本信息 -->
       <div class="admin-settings-panel">
         <h3 class="admin-settings-panel-title">🏠 基本信息</h3>
@@ -80,13 +56,13 @@ const all = config.getAll();
       <div class="admin-settings-panel">
         <h3 class="admin-settings-panel-title">🎨 首页配置</h3>
         <div class="admin-form-group">
-          <label class="admin-form-label" for="s-hero-title">Hero 标题</label>
+          <label class="admin-form-label" for="s-hero-title">首页署名</label>
           <input type="text" id="s-hero-title" name="setting.hero.title" class="admin-form-input" value={all['hero.title']} />
         </div>
         <div class="admin-form-group">
-          <label class="admin-form-label" for="s-hero-desc">Hero 副标题</label>
+          <label class="admin-form-label" for="s-hero-desc">首页简介</label>
           <input type="text" id="s-hero-desc" name="setting.hero.description" class="admin-form-input" value={all['hero.description']} />
-          <p class="admin-form-help">首页打字机效果显示的文字</p>
+          <p class="admin-form-help">显示在英文签名下方</p>
         </div>
         <div class="admin-form-group">
           <label class="admin-form-label" for="s-footer">页脚文字</label>

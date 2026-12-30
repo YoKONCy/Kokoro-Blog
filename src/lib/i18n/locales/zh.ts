@@ -3,13 +3,13 @@
  */
 export default {
   // 站点
-  'site.title': '秋月佑空の站',
-  'site.description': '一个分享技术与生活的二次元风格博客',
+  'site.title': '秋月佑空',
+  'site.description': '我研究向量检索与数据系统，也为 AI 伙伴构建长期记忆。',
 
   // 导航
   'nav.home': '首页',
-  'nav.blog': '文章',
-  'nav.about': '关于',
+  'nav.blog': '帖文',
+  'nav.about': '关于我',
   'nav.links': '友链',
   'nav.search': '搜索',
 
@@ -19,11 +19,11 @@ export default {
   'blog.publishedAt': '发布于',
   'blog.updatedAt': '更新于',
   'blog.tags': '标签',
-  'blog.allPosts': '全部文章',
-  'blog.latestPosts': '最新文章',
-  'blog.postsCount': '篇文章',
+  'blog.allPosts': '全部帖文',
+  'blog.latestPosts': '最新帖文',
+  'blog.postsCount': '篇帖文',
   'blog.allTagsLabel': '全部',
-  'blog.noPosts': '暂无文章',
+  'blog.noPosts': '暂无帖文',
   'blog.toc': '目录',
   'blog.views': '次阅读',
   'blog.prevPost': '上一篇',
@@ -42,8 +42,8 @@ export default {
   'comment.cancel': '取消',
 
   // 搜索
-  'search.placeholder': '搜索文章...',
-  'search.noResults': '没有找到相关文章',
+  'search.placeholder': '搜索帖文...',
+  'search.noResults': '没有找到相关帖文',
   'search.results': '条结果',
 
   // 后台

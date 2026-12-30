@@ -1,0 +1,87 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+---
+<div class="reading-tools">
+  <details class="chapter-index" hidden>
+    <summary><Icon name="list" />目录</summary>
+    <nav aria-label="文章目录"></nav>
+  </details>
+  <div class="page-actions">
+    <button type="button" class="copy-page" aria-live="polite"><Icon name="link" size={16} /><span>复制链接</span></button>
+    <a href="#comments">看评论 ↓</a>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const article = document.querySelector('[data-post]');
+    if (!article) return;
+    const button = article.querySelector<HTMLButtonElement>('.copy-page')!;
+    const label = button.querySelector('span')!;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let timer: number;
+    let frame = 0;
+    document.addEventListener('astro:before-swap', () => {
+      controller.abort();
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    }, { once: true });
+    button.addEventListener('click', async () => {
+      try {
+        const url = new URL(location.href);
+        url.hash = '';
+        await navigator.clipboard.writeText(url.href);
+        label.textContent = '已复制';
+      } catch {
+        label.textContent = '请复制地址栏链接';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { label.textContent = '复制链接'; }, 2400);
+    });
+
+    const toc = article.querySelector<HTMLDetailsElement>('.chapter-index')!;
+    const nav = toc.querySelector('nav')!;
+    const headings = Array.from(article.querySelectorAll<HTMLElement>('.post-content :is(h2,h3)[id]'));
+    if (headings.length < 2) return;
+
+    // 沿用清洗过的标题标识，确保中文及同名章节都可跳转。
+    const wide = matchMedia('(min-width: 1280px)');
+    const links = headings.map(heading => {
+      const link = document.createElement('a');
+      link.textContent = heading.textContent;
+      link.href = '#' + encodeURIComponent(heading.id);
+      link.classList.toggle('subchapter', heading.tagName === 'H3');
+      link.addEventListener('click', () => { if (!wide.matches) toc.open = false; });
+      return link;
+    });
+    nav.replaceChildren(...links);
+    toc.hidden = false;
+    toc.open = wide.matches;
+    wide.addEventListener('change', () => { toc.open = wide.matches; }, { signal });
+
+    let current = -1;
+    function locate() {
+      frame = 0;
+      if (!toc.open) return;
+      let index = 0;
+      for (let i = 0; i < headings.length; i++) {
+        if (headings[i].getBoundingClientRect().top > 130) break;
+        index = i;
+      }
+      if (current === index) return;
+      links[current]?.removeAttribute('aria-current');
+      current = index;
+      const item = links[index];
+      item.setAttribute('aria-current', 'location');
+      if (wide.matches) {
+        const y = item.offsetTop - nav.scrollTop;
+        if (y < 0 || y + item.offsetHeight > nav.clientHeight) nav.scrollTop = item.offsetTop - nav.clientHeight / 3;
+      }
+    }
+    const update = () => { if (!frame) frame = requestAnimationFrame(locate); };
+    window.addEventListener('scroll', update, { signal, passive: true });
+    toc.addEventListener('toggle', update);
+    locate();
+  });
+</script>

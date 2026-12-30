@@ -1,11 +1,12 @@
 /**
  * RSS 2.0 Feed — /rss.xml
  *
- * 从 D1 动态生成 RSS feed，包含最新的已发布文章。
+ * 从内容文件动态生成 RSS feed，包含最新的已发布文章。
  * 读者可以将此 URL 添加到 RSS 阅读器中订阅博客更新。
  */
 import type { APIRoute } from 'astro';
-import { getPublishedPosts, parseTags } from '@/lib/cloudflare/d1';
+import { getPublishedPosts } from '@/lib/content/posts';
+import { parseTags } from '@/lib/cloudflare/d1';
 import { getDB } from '@/lib/cloudflare/env';
 import { loadSiteConfig } from '@/lib/settings';
 
@@ -24,11 +25,8 @@ function escapeXml(str: string): string {
 export const GET: APIRoute = async ({ request }) => {
   try {
     const db = await getDB();
-    if (!db) {
-      return new Response('D1 不可用', { status: 503 });
-    }
 
-    const config = await loadSiteConfig(db);
+    const config = await loadSiteConfig(db ?? null);
     const siteTitle = config.get('site.title');
     const siteDescription = config.get('site.description');
 

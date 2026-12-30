@@ -49,3 +49,7 @@ Desktop.ini
 *.sqlite
 *.sqlite3
 *.db
+
+# 个人草稿、同步基线、冲突副本和原稿备份仅保留在本机
+src/content/drafts/
+.content-sync/

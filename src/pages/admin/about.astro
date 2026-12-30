@@ -6,48 +6,25 @@
 export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
-import { loadSiteConfig } from '@/lib/settings';
-import { setSettings } from '@/lib/cloudflare/d1';
 import { getDB } from '@/lib/cloudflare/env';
-import { renderMarkdown } from '@/lib/markdown';
+import { editForm, field } from '@/lib/content/admin';
+import { markdown, normalizeAvatarUrl } from '@/lib/content/model';
 
 const db = await getDB();
-
-let message = '';
-let messageType = '';
-
-// 处理保存
-if (Astro.request.method === 'POST' && db) {
-  try {
-    const formData = await Astro.request.formData();
-    const settings: Record<string, string> = {};
-
-    for (const [key, value] of formData.entries()) {
-      if (key.startsWith('setting.')) {
-        settings[key.replace('setting.', '')] = value.toString();
-      }
-    }
-
-    if (Object.keys(settings).length > 0) {
-      await setSettings(db, settings);
-      message = '关于页已保存';
-      messageType = 'success';
-    }
-  } catch (e) {
-    message = '保存失败';
-    messageType = 'error';
-    console.error('[admin/about] 保存失败:', e);
-  }
-}
-
-// 加载当前配置
-const config = await loadSiteConfig(db ?? null);
-const aboutTitle = config.get('about.title');
-const aboutContent = config.get('about.content');
-const aboutAvatar = config.get('about.avatar');
-
-// 渲染预览
-const { html: previewHtml } = await renderMarkdown(aboutContent);
+const { about, submitted, version, message, messageType } = await editForm(db, Astro.request, (form, _, files) => {
+  const avatar = normalizeAvatarUrl(field(form, 'setting.about.avatar'));
+  if (avatar === null) throw new Error('about.md · 请填写站内图片路径或 HTTP(S) 网址');
+  return {
+    'about.md': markdown(files['about.md'], {
+      title: field(form, 'setting.about.title').trim() || '关于我',
+      avatar, showAvatar: form.has('setting.about.show_avatar'),
+    }, field(form, 'setting.about.content')),
+  };
+});
+const aboutTitle = submitted ? field(submitted, 'setting.about.title') : about.title;
+const aboutContent = submitted ? field(submitted, 'setting.about.content') : about.content;
+const aboutAvatar = submitted ? field(submitted, 'setting.about.avatar') : about.avatar;
+const showAvatar = submitted ? submitted.has('setting.about.show_avatar') : about.showAvatar;
 ---
 
 <AdminLayout title="关于页管理" description="编辑关于页内容">
@@ -66,6 +43,7 @@ const { html: previewHtml } = await renderMarkdown(aboutContent);
     )}
 
     <form method="POST">
+      <input type="hidden" name="version" value={version} />
       <div class="admin-settings-panel">
         <h3 class="admin-settings-panel-title">📝 基本信息</h3>
         <div class="admin-form-row">
@@ -74,9 +52,12 @@ const { html: previewHtml } = await renderMarkdown(aboutContent);
             <input type="text" id="about-title" name="setting.about.title" class="admin-form-input" value={aboutTitle} placeholder="关于我" />
           </div>
           <div class="admin-form-group">
-            <label class="admin-form-label" for="about-avatar">头像 URL</label>
-            <input type="url" id="about-avatar" name="setting.about.avatar" class="admin-form-input" value={aboutAvatar} placeholder="https://..." />
-            <p class="admin-form-help">留空则不显示头像</p>
+            <label class="admin-form-label" for="about-avatar">自定义头像地址</label>
+            <input type="text" inputmode="url" spellcheck="false" id="about-avatar" name="setting.about.avatar" class="admin-form-input" value={aboutAvatar} placeholder="/images/me.webp 或 https://…" />
+            <p class="admin-form-help">留空使用随源码提供的照片。页头和关于页共用同一个头像。</p>
+            <label class="admin-avatar-choice">
+              <input type="checkbox" name="setting.about.show_avatar" checked={showAvatar} /> 显示头像
+            </label>
           </div>
         </div>
       </div>
@@ -112,6 +93,7 @@ const { html: previewHtml } = await renderMarkdown(aboutContent);
 </AdminLayout>
 
 <script>
+  import type { ApiResult } from '@/types/api';
 document.addEventListener('astro:page-load', () => {
   const toggleBtn = document.getElementById('toggle-about-preview');
   const previewEl = document.getElementById('about-preview');
@@ -133,11 +115,11 @@ document.addEventListener('astro:page-load', () => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ markdown: ta.value })
           });
-          const data = await res.json();
+          const data = await res.json() as ApiResult<string>;
           if (data.success) {
             previewEl.innerHTML = data.data;
           } else {
-            previewEl.innerHTML = `<p style="color:red">渲染失败: ${data.error}</p>`;
+            previewEl.textContent = '渲染失败，' + data.error;
           }
         } catch {
           previewEl.innerHTML = '<p style="color:red">网络错误，渲染失败</p>';

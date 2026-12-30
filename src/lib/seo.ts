@@ -1,6 +1,7 @@
 /**
  * SEO 工具函数
  */
+import type { SiteConfig } from './settings';
 import { t as _t } from '@/lib/i18n';
 
 export interface SEOProps {
@@ -20,24 +21,22 @@ export interface SEOProps {
 /**
  * 站点默认配置
  * title/description 从 i18n 获取，避免重复定义
- * TODO: 替换 url/author 为你的实际信息
+ * 站点地址以当前请求为准，兼容自定义域名。
  */
 export const SITE = {
   get title() { return _t('site.title'); },
   get description() { return _t('site.description'); },
-  url: 'https://your-blog.pages.dev', // 部署后替换
-  author: 'Your Name',
-  authorUrl: 'https://your-blog.pages.dev/about',
+  author: 'Wenxuan Xiao',
   locale: 'zh-CN',
-  ogImage: '/og-default.png',
+  ogImage: '/images/study.webp',
 } as const;
 
 /**
  * 生成页面完整标题
  */
-export function getPageTitle(pageTitle?: string): string {
-  if (!pageTitle) return SITE.title;
-  return `${pageTitle} | ${SITE.title}`;
+export function getPageTitle(pageTitle?: string, siteTitle = SITE.title): string {
+  if (!pageTitle) return siteTitle;
+  return `${pageTitle} | ${siteTitle}`;
 }
 
 /**
@@ -50,7 +49,8 @@ export function generateArticleSchema(post: {
   updatedDate?: Date;
   heroImage?: string;
   tags?: string[];
-}) {
+}, origin = '', config?: SiteConfig) {
+  const image = post.heroImage || config?.home.scenes.dark.src || SITE.ogImage;
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -60,15 +60,15 @@ export function generateArticleSchema(post: {
     dateModified: post.updatedDate?.toISOString() ?? post.pubDate.toISOString(),
     author: {
       '@type': 'Person',
-      name: SITE.author,
-      url: SITE.authorUrl,
+      name: config?.home.profile.name ?? SITE.author,
+      url: origin + '/about',
     },
     publisher: {
       '@type': 'Organization',
-      name: SITE.title,
-      url: SITE.url,
+      name: config?.get('site.title') ?? SITE.title,
+      url: origin,
     },
-    image: post.heroImage ? `${SITE.url}${post.heroImage}` : `${SITE.url}${SITE.ogImage}`,
+    image: origin ? new URL(image, origin).href : image,
     keywords: post.tags?.join(', '),
     mainEntityOfPage: {
       '@type': 'WebPage',
@@ -79,13 +79,13 @@ export function generateArticleSchema(post: {
 /**
  * 生成网站的 JSON-LD 结构化数据
  */
-export function generateWebsiteSchema() {
+export function generateWebsiteSchema(origin = '') {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE.title,
     description: SITE.description,
-    url: SITE.url,
+    url: origin,
     author: {
       '@type': 'Person',
       name: SITE.author,

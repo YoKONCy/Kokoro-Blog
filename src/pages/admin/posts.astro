@@ -6,36 +6,23 @@
 export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
-import { getAllPosts, getPostById, parseTags } from '@/lib/cloudflare/d1';
+import { parseTags } from '@/lib/cloudflare/d1';
+import { getState, contentOf } from '@/lib/content/store';
 import { getDB } from '@/lib/cloudflare/env';
 import { formatDate } from '@/lib/date';
 import { renderMarkdown } from '@/lib/markdown';
 
 const db = await getDB();
-let posts: Awaited<ReturnType<typeof getAllPosts>> = [];
-
-// 是否进入编辑模式（通过 ?edit=<id> 或 ?new=1）
-const url = Astro.url;
-const editId = url.searchParams.get('edit');
-const isNew = url.searchParams.get('new') === '1';
-let editPost: Awaited<ReturnType<typeof getPostById>> | null = null;
-
-if (db) {
-  try {
-    posts = await getAllPosts(db);
-    if (editId) {
-      editPost = await getPostById(db, editId);
-    }
-  } catch (e) {
-    console.error('[admin/posts] 加载失败:', e);
-  }
-}
-
+const state = await getState(db);
+const { posts } = contentOf(state);
+const editId = Astro.url.searchParams.get('edit');
+const isNew = Astro.url.searchParams.get('new') === '1';
+const editPost = editId ? posts.find(post => post.id === editId) : null;
 const isEditor = isNew || !!editPost;
 ---
 
 <AdminLayout title="文章管理" description="管理站点文章">
-  <div class="admin-page">
+  <div class="admin-page" id="posts-admin" data-version={state.version}>
     <div class="admin-page-header">
       <h1 class="admin-page-title">📄 文章管理</h1>
       <div style="display:flex;gap:0.5rem">
@@ -51,7 +38,6 @@ const isEditor = isNew || !!editPost;
     <div id="posts-toast"></div>
 
     {isEditor ? (
-      <!-- ===== 编辑器模式 ===== -->
       <div class="admin-editor-container" id="editor-container">
         <form id="post-form" class="admin-editor-form">
           <input type="hidden" id="post-id" value={editPost?.id ?? ''} />
@@ -124,6 +110,10 @@ const isEditor = isNew || !!editPost;
               </div>
             </div>
             <div class="admin-form-group" style="flex:1">
+              <label class="admin-form-label" for="post-date">发布日期</label>
+              <input class="admin-form-input" type="text" id="post-date" value={editPost?.created_at ?? ''} placeholder="YYYY-MM-DD，留空使用当前时间" />
+            </div>
+            <div class="admin-form-group" style="flex:1">
               <label class="admin-form-label" for="post-status">状态</label>
               <select id="post-status" class="admin-filter-select" style="width:100%;padding:0.75rem 1rem;font-size:0.9375rem">
                 <option value="draft" selected={(!editPost || editPost.status === 'draft')}>草稿</option>
@@ -184,7 +174,6 @@ const isEditor = isNew || !!editPost;
         </form>
       </div>
     ) : (
-      <!-- ===== 文章列表模式 ===== -->
       <div>
         {/* 筛选栏 */}
         <div class="admin-filter-bar">
@@ -273,12 +262,19 @@ const isEditor = isNew || !!editPost;
 </AdminLayout>
 
 <script>
+  import type { ApiResult } from '@/types/api';
 document.addEventListener('astro:page-load', () => {
+  const container = document.getElementById('posts-admin');
+  if (!container) return;
+  let version = container.dataset.version || '';
   // ===== 通用工具 =====
   function showToast(msg: string, type: string) {
     const el = document.getElementById('posts-toast');
     if (!el) return;
-    el.innerHTML = `<div class="admin-toast admin-toast-${type}">${msg}</div>`;
+    const note = document.createElement('div');
+    note.className = 'admin-toast admin-toast-' + type;
+    note.textContent = msg;
+    el.replaceChildren(note);
     setTimeout(() => { el.innerHTML = ''; }, 4000);
   }
 
@@ -315,8 +311,8 @@ document.addEventListener('astro:page-load', () => {
     if (modal) modal.style.display = 'none';
     if (!deleteId) return;
     try {
-      const res = await fetch(`/api/admin/posts?id=${deleteId}`, { method: 'DELETE' });
-      const data = await res.json();
+      const res = await fetch(`/api/admin/posts?id=${deleteId}`, { method: 'DELETE', headers: { 'X-Content-Version': version } });
+      const data = await res.json() as ApiResult<{ message: string }>;
       if (data.success) {
         showToast('✅ 删除成功', 'success');
         setTimeout(() => window.location.reload(), 600);
@@ -457,11 +453,11 @@ document.addEventListener('astro:page-load', () => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ markdown: ta.value })
           });
-          const data = await res.json();
+          const data = await res.json() as ApiResult<string>;
           if (data.success) {
             previewEl.innerHTML = `<div class="prose">${data.data}</div>`;
           } else {
-            previewEl.innerHTML = `<p style="color:red">渲染失败: ${data.error}</p>`;
+            previewEl.textContent = '渲染失败，' + data.error;
           }
         } catch {
           previewEl.innerHTML = '<p style="color:red">网络错误，渲染失败</p>';
@@ -489,7 +485,7 @@ document.addEventListener('astro:page-load', () => {
         const fd = new FormData();
         fd.append('file', file);
         const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-        const data = await res.json();
+        const data = await res.json() as ApiResult<{ url: string }>;
         if (data.success) {
           if (heroInput) heroInput.value = data.data.url;
           if (statusEl) statusEl.textContent = '✅ 上传成功';
@@ -521,6 +517,7 @@ document.addEventListener('astro:page-load', () => {
     const desc = (document.getElementById('post-desc') as HTMLInputElement)?.value.trim() ?? '';
     const tags = (document.getElementById('post-tags') as HTMLInputElement)?.value.trim() ?? '';
     const hero = (document.getElementById('post-hero') as HTMLInputElement)?.value.trim() ?? '';
+    const pubDate = (document.getElementById('post-date') as HTMLInputElement)?.value.trim();
     const content = (document.getElementById('post-content') as HTMLTextAreaElement)?.value ?? '';
     const statusSelect = document.getElementById('post-status') as HTMLSelectElement | null;
     let status = statusSelect?.value ?? 'draft';
@@ -533,8 +530,8 @@ document.addEventListener('astro:page-load', () => {
     const tagsArr = tags ? tags.split(',').map((t: string) => t.trim()).filter(Boolean) : [];
 
     const body: Record<string, unknown> = {
-      title, slug, description: desc, content,
-      heroImage: hero || undefined,
+      title, slug, description: desc, content, pubDate,
+      heroImage: hero,
       tags: tagsArr, status,
     };
 
@@ -547,12 +544,16 @@ document.addEventListener('astro:page-load', () => {
 
       const res = await fetch('/api/admin/posts', {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Content-Version': version },
         body: JSON.stringify(body),
       });
-      const data = await res.json();
+      const data = await res.json() as ApiResult<{ id: string; message: string; version: string }>;
 
       if (data.success) {
+        version = data.data.version;
+        const idField = document.getElementById('post-id') as HTMLInputElement | null;
+        if (idField) idField.value = data.data.id;
+        if (statusSelect) statusSelect.value = status;
         if (statusEl) statusEl.textContent = '✅ 已保存';
         showToast('✅ ' + (id ? '更新成功' : '创建成功'), 'success');
         if (!id && data.data?.id) {

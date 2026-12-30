@@ -1,768 +1,133 @@
-/* ===================================
-   Prose — 文章排版自定义（二次元风格）
-   =================================== */
-
+/* 正文采用宽松行距，标题与图注形成独立层级。 */
 .prose {
-  --prose-body: var(--color-text);
-  --prose-headings: var(--color-text);
-  --prose-links: var(--color-primary);
-  --prose-code: var(--color-primary-dark);
-
-  line-height: 1.85;
-  font-size: 1.0625rem;
+  min-width: 0;
   color: var(--color-text);
-
-  /* ── 标题：层次分明的视觉阶梯 ── */
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--color-text);
-    line-height: 1.35;
-  }
-
-  /* ── H1 — 主标题：渐变微光，视觉锚点 ── */
-  h1 {
-    font-size: 2.25em;
-    margin-top: 0;
-    margin-bottom: 1em;
-    text-shadow: 0 2px 16px oklch(0.65 0.18 280 / 0.2);
-    position: relative;
-    padding-bottom: 0.5em;
-  }
-
-  h1::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 80px;
-    height: 3px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-accent), transparent);
-  }
-
-  /* ── H2 — 章节标题：虚线底框 + 左侧色块 ── */
-  h2 {
-    font-size: 1.65em;
-    margin-top: 2.8em;
-    margin-bottom: 0.8em;
-    padding-bottom: 0.45em;
-    padding-left: 0.6em;
-    border-bottom: 2px dashed oklch(0.90 0.02 280 / 0.4);
-    position: relative;
-    text-shadow: 0 2px 12px oklch(0.65 0.18 280 / 0.12);
-  }
-
-  h2::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.15em;
-    bottom: 0.6em;
-    width: 4px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, var(--color-primary), var(--color-accent));
-  }
-
-  /* ── H3 — 小节标题：左侧点缀线 ── */
-  h3 {
-    font-size: 1.3em;
-    margin-top: 2.2em;
-    margin-bottom: 0.6em;
-    padding-left: 0.75em;
-    position: relative;
-    color: var(--color-text);
-    text-shadow: 0 1px 8px oklch(0.65 0.18 280 / 0.08);
-  }
-
-  h3::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.2em;
-    bottom: 0.2em;
-    width: 3px;
-    border-radius: 2px;
-    background: var(--color-primary-light);
-    opacity: 0.7;
-  }
-
-  /* ── H4 — 段落标题：小而精致 ── */
-  h4 {
-    font-size: 1.1em;
-    font-weight: 600;
-    margin-top: 1.8em;
-    margin-bottom: 0.5em;
-    color: var(--color-text-secondary);
-    letter-spacing: 0;
-    text-shadow: none;
-  }
-
-  /* ── 标题暗色模式微调 ── */
-  .dark h2 {
-    border-bottom-color: oklch(0.28 0.04 280 / 0.4);
-  }
-
-  /* ── 段落 ── */
-  p + p {
-    margin-top: 1.25em;
-  }
-
-  /* ── 链接：下划线动画 ── */
-  a:not(.heading-link) {
-    color: var(--color-primary);
-    text-decoration: none;
-    background-image: linear-gradient(var(--color-accent), var(--color-accent));
-    background-size: 0% 2px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.3s var(--ease-spring);
-  }
-  a:not(.heading-link):hover {
-    background-size: 100% 2px;
-  }
-
-  /* ── 代码块：二次元极客风 / 魔法终端 ── */
-  pre {
-    position: relative;
-    border-radius: 12px !important;
-    border: 1px solid oklch(0.65 0.18 280 / 0.3) !important;
-    box-shadow: 0 10px 30px oklch(0 0 0 / 0.3), inset 0 0 0 1px oklch(1 1 1 / 0.05);
-    font-size: 0.9em;
-    font-family: var(--font-mono) !important;
-    padding: 3rem 1.25rem 1.25rem 1.25rem !important; /* 控制四周边距，特别是底部 */
-    margin: 2.5em 0;
-    background: oklch(0.12 0.05 280 / 0.8) !important; /* 深色毛玻璃底 */
-    backdrop-filter: blur(12px);
-    overflow-x: auto;
-  }
-
-  /* 自定义代码块的滚动条，让它变得纤细、二次元 */
-  pre::-webkit-scrollbar {
-    height: 6px;
-    width: 6px;
-  }
-  pre::-webkit-scrollbar-track {
-    background: transparent;
-    border-radius: 8px;
-  }
-  pre::-webkit-scrollbar-thumb {
-    background: oklch(0.65 0.18 280 / 0.4);
-    border-radius: 8px;
-  }
-  pre::-webkit-scrollbar-thumb:hover {
-    background: var(--color-primary);
-  }
-
-  /* 针对代码块内代码的字体与背景修复（防止 highlight.js 覆盖毛玻璃） */
-  pre code {
-    font-family: var(--font-mono) !important;
-    background: transparent !important;
-  }
-
-  /* 二次元/科技终端前缀装饰 */
-  pre::before {
-    content: '/>_';
-    position: absolute;
-    top: 0.75rem;
-    left: 1rem;
-    font-family: var(--font-mono);
-    color: var(--color-primary);
-    font-weight: 800;
-    font-size: 1.1rem;
-    letter-spacing: 2px;
-    z-index: 10;
-    text-shadow: 0 0 8px var(--color-primary);
-  }
-  
-  /* 顶部科幻/赛博感玻璃横幅 */
-  pre::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2.5rem;
-    background: linear-gradient(90deg, oklch(0.65 0.18 280 / 0.15) 0%, transparent 100%);
-    border-bottom: 1px dashed oklch(0.65 0.18 280 / 0.3);
-    pointer-events: none;
-  }
-
-  /* ── 行内代码 ── */
-  :not(pre) > code {
-    background: oklch(0.65 0.18 280 / 0.08);
-    color: var(--color-primary-dark);
-    padding: 0.15em 0.4em;
-    border-radius: var(--radius-sm);
-    font-size: 0.875em;
-    font-weight: 500;
-  }
-
-  /* ── 引用块 (二次元对话框/卷轴风) ── */
-  blockquote {
-    position: relative;
-    margin: 2.5em 0;
-    padding: 1.5em 1.5em 1.5em 3.5em;
-    border-left: 5px solid var(--color-primary);
-    background: linear-gradient(135deg, oklch(0.65 0.18 280 / 0.08) 0%, oklch(0.75 0.14 350 / 0.02) 100%);
-    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-    box-shadow: inset 0 0 20px oklch(0.65 0.18 280 / 0.05);
-    font-style: normal;
-    color: var(--color-text-secondary);
-  }
-
-  blockquote::before {
-    content: "❞";
-    position: absolute;
-    left: 0.25em;
-    top: 0.1em;
-    font-size: 4em;
-    font-family: serif;
-    color: var(--color-primary);
-    opacity: 0.25;
-    line-height: 1;
-    user-select: none;
-  }
-
-  blockquote p {
-    margin: 0;
-  }
-  
-  blockquote p + p {
-    margin-top: 1em;
-  }
-
-  /* ── 图片 ── */
-  img {
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
-    transition: box-shadow var(--duration-normal) var(--ease-spring);
-  }
-  img:hover {
-    box-shadow: var(--shadow-lg);
-  }
-
-  /* ── 表格：赛博毛玻璃 ── */
-
-  /* 响应式横向滚动容器 */
-  .table-wrapper {
-    width: 100%;
-    overflow-x: auto;
-    margin: 2em 0;
-    border-radius: var(--radius-lg);
-    border: 1px solid oklch(0.65 0.18 280 / 0.25);
-    box-shadow: 0 4px 24px oklch(0.65 0.18 280 / 0.08),
-                inset 0 0 0 1px oklch(1 0 0 / 0.04);
-    background: oklch(var(--color-overlay-base) / 0.35);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-
-    /* 自定义滚动条 */
-    &::-webkit-scrollbar {
-      height: 5px;
-    }
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    &::-webkit-scrollbar-thumb {
-      background: oklch(0.65 0.18 280 / 0.3);
-      border-radius: var(--radius-full);
-    }
-    &::-webkit-scrollbar-thumb:hover {
-      background: var(--color-primary);
-    }
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    border-spacing: 0;
-    font-size: 0.925em;
-    line-height: 1.6;
-    /* 没被 .table-wrapper 包裹时的回退 */
-    margin: 2em 0;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-
-  /* 在 .table-wrapper 内时去掉 table 自身的 margin 和圆角 */
-  .table-wrapper table {
-    margin: 0;
-    border-radius: 0;
-  }
-
-  /* ── 表头：毛玻璃渐变 ── */
-  thead {
-    position: relative;
-  }
-
-  thead::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      oklch(0.65 0.18 280 / 0.5),
-      oklch(0.75 0.14 350 / 0.4),
-      transparent
-    );
-  }
-
-  th {
-    background: linear-gradient(
-      135deg,
-      oklch(0.65 0.18 280 / 0.12) 0%,
-      oklch(0.75 0.14 350 / 0.06) 100%
-    );
-    color: var(--color-text);
-    font-weight: 700;
-    font-family: var(--font-display);
-    font-size: 0.85em;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 0.9em 1.2em;
-    text-align: left;
-    white-space: nowrap;
-  }
-
-  /* ── 单元格 ── */
-  td {
-    padding: 0.75em 1.2em;
-    border-top: 1px solid oklch(0.65 0.18 280 / 0.1);
-    color: var(--color-text);
-    vertical-align: top;
-    transition: background var(--duration-fast);
-  }
-
-  /* ── 斑马纹 ── */
-  tbody tr:nth-child(even) {
-    background: oklch(0.65 0.18 280 / 0.03);
-  }
-
-  /* ── 行悬浮高亮 ── */
-  tbody tr {
-    transition: background var(--duration-fast) var(--ease-spring),
-                box-shadow var(--duration-fast);
-  }
-  tbody tr:hover {
-    background: oklch(0.65 0.18 280 / 0.08);
-  }
-
-  /* ── 第一列强调 ── */
-  tbody td:first-child {
-    font-weight: 600;
-    color: var(--color-text);
-  }
-
-  /* ── 表内代码 ── */
-  td code {
-    font-size: 0.85em;
-    padding: 0.15em 0.4em;
-    background: oklch(0.65 0.18 280 / 0.08);
-    border-radius: var(--radius-sm);
-  }
-
-  /* ── 移动端适配 ── */
-  @media (max-width: 640px) {
-    th, td {
-      padding: 0.6em 0.8em;
-      font-size: 0.85em;
-    }
-
-    th {
-      font-size: 0.78em;
-    }
-  }
-
-  /* ── 水平线 ── */
-  hr {
-    border: none;
-    height: 2px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--color-primary-light),
-      var(--color-accent-light),
-      transparent
-    );
-    margin: 3em 0;
-  }
-
-  /* ── 列表标记 ── */
-  ul > li::marker {
-    color: var(--color-primary);
-  }
-  ol > li::marker {
-    color: var(--color-primary);
-    font-weight: 600;
-  }
+  font-size: clamp(1.01rem, 1.2vw, 1.105rem);
+  line-height: 1.97;
+  overflow-wrap: anywhere;
+  text-underline-offset: .24em;
 }
-
-/* ── 表格暗色模式 ── */
-.dark .prose .table-wrapper {
-  border-color: oklch(0.28 0.04 280 / 0.6);
-  box-shadow: 0 4px 24px oklch(0 0 0 / 0.4),
-              inset 0 0 0 1px oklch(1 0 0 / 0.03);
+.prose :where(h1,h2,h3,h4,h5,h6) {
+  font-family: var(--font-display);
+  font-weight: 610;
+  line-height: 1.5;
+  margin: 2em 0 .8em;
+  text-wrap: pretty;
 }
-
-.dark .prose th {
-  background: linear-gradient(
-    135deg,
-    oklch(0.65 0.18 280 / 0.15) 0%,
-    oklch(0.75 0.14 350 / 0.08) 100%
-  );
+.prose h1 { font-size: 1.9em; }
+.prose h2 { font-size: 1.55em; }
+.prose h3 { font-size: 1.28em; }
+.prose h4 { font-size: 1.1em; }
+.prose :where(p,ul,ol,dl) { margin-block: 1.1em; }
+.prose :where(ul,ol) { padding-left: 1.55em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li { margin-block: .35em; padding-left: .25em; }
+.prose li :where(ul,ol) { margin-block: .4em; }
+.prose li::marker { color: var(--gold); }
+.prose li:has(>input[type="checkbox"]) { list-style: none; }
+.prose > :first-child, .prose :where(li,blockquote,.callout) > :first-child { margin-top: 0; }
+.prose > :last-child, .prose :where(li,blockquote,.callout) > :last-child { margin-bottom: 0; }
+.prose a { color: var(--color-primary); text-decoration: underline; text-decoration-thickness: .06em; }
+.prose a:hover { color: var(--color-text); }
+.prose hr { width: 24%; margin: 3em auto; border: none; border-top: 1px solid var(--rule); }
+.prose strong { font-weight: 650; }
+.prose blockquote {
+  margin: 1.8em 0;
+  padding: .25em 0 .25em 1.35em;
+  border-left: 2px solid var(--gold);
+  color: var(--color-text-secondary);
+  font: 450 1.07em/1.95 var(--font-display);
 }
-
-.dark .prose thead::after {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    oklch(0.65 0.18 280 / 0.5),
-    oklch(0.75 0.14 350 / 0.3),
-    transparent
-  );
-}
-
-.dark .prose td {
-  border-top-color: oklch(0.28 0.04 280 / 0.4);
-}
-
-.dark .prose tbody tr:nth-child(even) {
-  background: oklch(0.65 0.18 280 / 0.04);
-}
-
-.dark .prose tbody tr:hover {
-  background: oklch(0.65 0.18 280 / 0.1);
-}
-
-/* ===================================
-   Mermaid 图表 — 赛博毛玻璃风格
-   由 MermaidRenderer.astro 注入的 DOM
-   =================================== */
-
-.mermaid-wrapper {
-  margin: 2.5em 0;
-  border-radius: var(--radius-lg);
-  border: 1px solid oklch(0.65 0.18 280 / 0.25);
-  background: oklch(var(--color-overlay-base) / 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 4px 24px oklch(0.65 0.18 280 / 0.08);
-  overflow: hidden;
-}
-
-.dark .mermaid-wrapper {
-  border-color: oklch(0.28 0.04 280 / 0.6);
-  box-shadow: 0 4px 24px oklch(0 0 0 / 0.4);
-}
-
-/* 图表渲染区 */
-.mermaid-chart {
-  padding: 1.5em;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 80px;
-  color: var(--color-text-muted);
-  font-size: 0.9em;
-  overflow-x: auto;
-}
-
-.mermaid-chart.rendered {
-  color: inherit;
-}
-
-.mermaid-chart svg {
-  max-width: 100%;
-  height: auto;
-}
-
-/* 错误状态 */
-.mermaid-error {
-  color: var(--color-error);
-  font-size: 0.9em;
-  padding: 0.5em 1em;
-  background: oklch(0.65 0.20 25 / 0.08);
-  border-radius: var(--radius-sm);
-}
-
-/* 源码折叠区域 */
-.mermaid-source {
-  border-top: 1px solid oklch(0.65 0.18 280 / 0.15);
-}
-
-.dark .mermaid-source {
-  border-top-color: oklch(0.28 0.04 280 / 0.4);
-}
-
-.mermaid-source summary {
-  padding: 0.6em 1.2em;
-  font-size: 0.8em;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  user-select: none;
-  transition: color var(--duration-fast), background var(--duration-fast);
-}
-
-.mermaid-source summary:hover {
+.prose img { display: block; margin: 1.8em auto; border-radius: 4px; max-width: 100%; height: auto; }
+.prose figcaption { color: var(--color-text-muted); text-align: center; font-size: .88em; }
+.prose .table-wrapper, .prose .katex-display { overflow-x: auto; margin-block: 1.8em; }
+.prose table { font-variant-numeric: tabular-nums; width: 100%; font-size: .925em; line-height: 1.65; text-align: left; }
+.prose :is(th,td) { padding: .75em .95em; border-bottom: 1px solid var(--rule); min-width: 5em; overflow-wrap: normal; }
+.prose th { background-color: var(--color-surface); border-top: 1px solid var(--color-text-secondary); font-weight: 600; }
+.prose tbody tr:last-child td { border-bottom-color: var(--color-text-secondary); }
+.prose tbody tr:hover { background: var(--color-surface); }
+.prose .katex-display { padding-block: .7em; overflow-y: hidden; }
+.prose .katex { font-size: 1.1em; }
+.prose :not(pre) > code {
+  background: var(--color-surface);
+  padding: .15em .34em;
+  border-radius: 4px;
+  font: .89em var(--font-mono);
   color: var(--color-primary);
-  background: oklch(0.65 0.18 280 / 0.05);
 }
-
-.mermaid-source pre {
-  margin: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  font-size: 0.82em;
-  background: oklch(0.12 0.05 280 / 0.5) !important;
-}
-
-.mermaid-source pre::before,
-.mermaid-source pre::after {
-  display: none !important;
-}
-
-/* ===================================
-   Code Block Enhancer — 代码块操作栏
-   由 CodeBlockEnhancer.astro 注入的 DOM
-   =================================== */
-
-/* 挂载在 pre 右上角的操作栏 */
-.code-header-actions {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 2.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0 1rem;
-  z-index: 20;
-}
-
-/* 语言标签样式 */
-.code-lang {
-  font-size: 0.7rem;
-  font-family: var(--font-mono);
-  color: oklch(0.65 0.18 280 / 0.6);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-/* 复制按钮样式 */
-.code-copy-btn {
-  background: transparent;
-  border: none;
-  color: oklch(0.65 0.18 280 / 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-sm);
-  transition: all var(--duration-fast);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.code-copy-btn:hover {
-  color: var(--color-primary);
-  background: oklch(0.65 0.18 280 / 0.15);
-}
-
-.code-copy-btn.success {
-  color: oklch(0.70 0.17 150);
-  background: oklch(0.70 0.17 150 / 0.15);
-}
-
-/* ===================================
-   Callouts / Admonitions — 提示框
-   由 remark-callouts 插件生成的 DOM
-   支持两种语法：
-   - 容器指令：:::note / :::tip / :::warning / :::caution
-   - GitHub 风格：> [!NOTE] / > [!TIP] / > [!IMPORTANT] / > [!WARNING] / > [!CAUTION]
-   =================================== */
-
-.callout {
+.prose pre {
   position: relative;
-  margin: 2em 0;
-  padding: 1.25em 1.5em;
-  border-radius: 12px;
-  border-left: 5px solid;
-  backdrop-filter: blur(8px);
-}
-
-.callout-title {
-  font-weight: 700;
-  font-size: 0.95rem;
-  margin-bottom: 0.5em !important;
-  letter-spacing: 0.02em;
-}
-
-.callout p:last-child {
-  margin-bottom: 0;
-}
-
-/* Note — 薰衣草紫 */
-.callout-note {
-  border-color: var(--color-primary);
-  background: linear-gradient(135deg, oklch(0.65 0.18 280 / 0.08) 0%, oklch(0.65 0.18 280 / 0.03) 100%);
+  margin-block: 1.7em;
+  border-radius: 5px;
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--color-surface) 64%, var(--color-bg));
   color: var(--color-text);
+  font: .855em/1.8 var(--font-mono);
+  overflow-x: auto;
+  tab-size: 4;
 }
-.callout-note .callout-title {
-  color: var(--color-primary);
-}
-
-/* Tip — 翡翠绿 */
-.callout-tip {
-  border-color: oklch(0.65 0.20 150);
-  background: linear-gradient(135deg, oklch(0.65 0.20 150 / 0.08) 0%, oklch(0.65 0.20 150 / 0.03) 100%);
-  color: var(--color-text);
-}
-.callout-tip .callout-title {
-  color: oklch(0.65 0.20 150);
-}
-
-/* Important — 宝石蓝 */
-.callout-important {
-  border-color: oklch(0.55 0.20 260);
-  background: linear-gradient(135deg, oklch(0.55 0.20 260 / 0.08) 0%, oklch(0.55 0.20 260 / 0.03) 100%);
-  color: var(--color-text);
-}
-.callout-important .callout-title {
-  color: oklch(0.55 0.20 260);
-}
-
-/* Warning — 琥珀橙 */
-.callout-warning {
-  border-color: oklch(0.75 0.18 70);
-  background: linear-gradient(135deg, oklch(0.75 0.18 70 / 0.08) 0%, oklch(0.75 0.18 70 / 0.03) 100%);
-  color: var(--color-text);
-}
-.callout-warning .callout-title {
-  color: oklch(0.70 0.18 70);
-}
-
-/* Caution — 樱花红 */
-.callout-caution {
-  border-color: oklch(0.65 0.22 25);
-  background: linear-gradient(135deg, oklch(0.65 0.22 25 / 0.08) 0%, oklch(0.65 0.22 25 / 0.03) 100%);
-  color: var(--color-text);
-}
-.callout-caution .callout-title {
-  color: oklch(0.65 0.22 25);
-}
-
-/* ===================================
-   Image Lightbox — 通用灯箱
-   由 ImageLightbox.astro 控制
-   支持图片、Mermaid SVG 放大
-   =================================== */
-
-.lightbox-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 99990;
-  background: oklch(0 0 0 / 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.prose pre > code, .prose pre > code.hljs { display: block; padding: 1.15rem 1.35rem; background: transparent; overflow-x: auto; }
+/* 代码保留真实文本，语法角色用两套主题共享的色阶。 */
+.prose .hljs :is(.hljs-comment, .hljs-quote, .hljs-doctag) { font-style: italic; color: var(--color-text-muted); }
+.prose .hljs :is(.hljs-keyword, .hljs-selector-tag, .hljs-tag, .hljs-type, .hljs-meta) { color: var(--heather); font-weight: 600; }
+.prose .hljs :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-template-variable) { color: var(--mineral); }
+.prose .hljs :is(.hljs-title, .hljs-section, .hljs-name, .hljs-built_in, .hljs-attr, .hljs-symbol) { color: var(--color-primary); }
+.prose .hljs :is(.hljs-number, .hljs-literal, .hljs-variable, .hljs-deletion, .hljs-attribute) { color: var(--color-accent); }
+.prose .hljs .hljs-emphasis { font-style: italic; }
+.prose .hljs .hljs-strong { font-weight: 700; }
+.code-header-actions {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 2rem;
-
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  gap: .8rem;
+  padding: .45rem .9rem .45rem 1.35rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--rule);
+  color: var(--color-text-secondary);
+  font: .78rem var(--font-mono);
+  letter-spacing: .09em;
+}
+.code-copy-btn { display: inline-flex; align-items: center; height: 30px; margin-left: auto; padding-inline: .5rem; border-radius: 4px; }
+.code-copy-btn:hover { background: var(--color-surface-raised); color: var(--color-text); }
+.code-copy-btn.success { color: var(--color-success); }
+.callout {
+  --tone: var(--gold);
+  margin-block: 1.6em;
+  padding: 1.15em 1.3em;
+  font-size: .955em;
+  border-left: 3px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+}
+.callout .callout-title { color: var(--tone); font-weight: 620; }
+.callout-tip { --tone: var(--color-success); }
+.callout-warning { --tone: var(--color-warning); }
+.callout-caution { --tone: var(--color-error); }
+.callout-important { --tone: var(--color-accent); }
+.mermaid-wrapper { margin-block: 1.85em; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; }
+.mermaid-chart { display: grid; justify-items: center; padding: 1.25em; overflow-x: auto; }
+.mermaid-chart svg { max-width: 100%; height: auto; }
+.mermaid-error { color: var(--color-error); }
+.mermaid-source { border-top: 1px solid var(--rule); }
+.mermaid-source summary { padding: .55em 1em; color: var(--color-text-muted); font-size: .85em; }
+.mermaid-source summary:hover { color: var(--gold); }
+.prose .mermaid-source pre { margin: 0; border: 0; border-radius: 0; }
+.prose img, img[data-zoomable], .mermaid-chart.rendered { cursor: zoom-in; }
+.prose a img { cursor: pointer; }
+.image-viewer {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  color: #fff;
   cursor: zoom-out;
 }
-
-.lightbox-overlay.active {
-  opacity: 1;
-  visibility: visible;
-}
-
-.lightbox-overlay img {
-  max-width: 90vw;
-  max-height: 85vh;
-  object-fit: contain;
-  border-radius: 8px;
-  box-shadow: 0 20px 60px oklch(0 0 0 / 0.5);
-  transform: scale(0.9);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lightbox-overlay.active img {
-  transform: scale(1);
-}
-
-/* SVG/HTML 内容灯箱 */
-#lightbox-html {
-  max-width: 90vw;
-  max-height: 85vh;
-  overflow: auto;
-  transform: scale(0.9);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  background: oklch(0.98 0.005 280 / 0.95);
-  border-radius: 12px;
-  padding: 2rem;
-  box-shadow: 0 20px 60px oklch(0 0 0 / 0.5);
-}
-
-.dark #lightbox-html {
-  background: oklch(0.15 0.03 280 / 0.95);
-}
-
-.lightbox-overlay.active #lightbox-html {
-  transform: scale(1);
-}
-
-#lightbox-html svg {
-  max-width: 100%;
-  height: auto;
-}
-
-/* prose 内的图片增加 zoom-in 光标提示 */
-.prose img {
-  cursor: zoom-in;
-}
-
-/* Mermaid 图表双击放大提示 */
-.mermaid-chart.rendered {
-  cursor: zoom-in;
-}
-
-/* ===================================
-   KaTeX 数学公式排版增强
-   =================================== */
-
-/* 块级公式居中 + 间距 */
-.prose .katex-display {
-  margin: 1.5em 0;
-  padding: 0.5em 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-/* 行内公式微调 */
-.prose .katex {
-  font-size: 1.05em;
-}
-
-/* 块级公式自定义滚动条（宽公式） */
-.prose .katex-display::-webkit-scrollbar {
-  height: 4px;
-}
-.prose .katex-display::-webkit-scrollbar-track {
-  background: transparent;
-}
-.prose .katex-display::-webkit-scrollbar-thumb {
-  background: oklch(0.65 0.18 280 / 0.3);
-  border-radius: var(--radius-full);
-}
-
+.image-viewer[open] { display: grid; place-items: center; animation: crossfade .28s ease; }
+.image-viewer::backdrop { background: var(--color-bg); }
+.image-viewer img { max-height: 100dvh; max-width: 100vw; object-fit: contain; }
+.image-viewer img[src^="data:image/svg"] { width: 92vw; height: 90dvh; background: var(--color-bg); }
+.image-viewer button { position: absolute; top: 1rem; right: 1rem; background: color-mix(in srgb, var(--color-text) 14%, var(--color-bg)); color: var(--color-text); }
+.image-viewer button:hover { background: var(--color-text); color: var(--color-bg); }

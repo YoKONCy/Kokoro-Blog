@@ -9,8 +9,7 @@
  */
 ---
 
-<!-- highlight.js 资源 -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/atom-one-dark.min.css" />
+<!-- 只加载高亮引擎，语法配色由站点主题统一管理。 -->
 <script is:inline src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js"></script>
 
 <!-- 高亮逻辑：is:inline + data-astro-rerun 确保每次 View Transitions 切页都重新执行 -->
@@ -65,21 +64,21 @@
 
     copyBtn.addEventListener('click', function() {
       var code = block.querySelector('code');
-      var text = code ? code.innerText : '';
-      navigator.clipboard.writeText(text).then(function() {
-        copyBtn.innerHTML = '复制成功 (๑•̀ㅂ•́)و✧';
+      var text = code ? code.textContent : '';
+      Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(function() {
+        copyBtn.innerHTML = '已复制';
         copyBtn.classList.add('success');
         setTimeout(function() {
           copyBtn.innerHTML = svgIcon;
           copyBtn.classList.remove('success');
         }, 2000);
       }).catch(function() {
-        copyBtn.innerHTML = '复制失败 ╥﹏╥';
+        copyBtn.innerHTML = '复制失败';
       });
     });
 
     header.appendChild(copyBtn);
-    block.appendChild(header);
+    block.prepend(header);
   });
 })();
 </script>

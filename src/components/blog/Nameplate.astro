@@ -1,0 +1,47 @@
+---
+import type { Home } from '@/lib/content/model';
+interface Props { name: string; description: string; profile: Home['profile'] }
+const { name, description, profile } = Astro.props;
+---
+<div class="byline">
+  <div class="title-credit">
+    <a href={profile.institute} target="_blank" rel="noopener noreferrer" lang="en">{profile.organizationName}</a>
+    <span aria-hidden="true"></span>{profile.role}
+  </div>
+
+  <div class="signature">
+    <!-- 星盘的两段细弧围绕署名，文字仍然可以选择和复制。 -->
+    <svg class="nameplate-orbit" aria-hidden="true" viewBox="0 0 560 246" fill="none">
+      <g stroke="currentColor" stroke-width=".9">
+        <path opacity=".45" d="M26 158C-8 76 162 17 365 20Q490 18 523 68M539 112C524 164 365 230 196 228Q68 228 30 173" />
+        <path opacity=".52" stroke-dasharray="1 6" stroke-linecap="round" d="M32 99C89 20 309-4 425 11M70 223C229 269 477 176 527 135"/>
+        <circle cx="453" cy="28" r="6.5"/>
+        <circle cx="126" cy="224" r="4.5"/>
+      </g>
+      <g fill="currentColor">
+        <path d="M453 12Q454 27 468 28Q454 29 453 44Q452 29 438 28Q452 27 453 12Z" />
+        <circle cx="126" cy="224" r="2" />
+        <circle cx="28" cy="158" r="2" />
+        <circle cx="365" cy="20" r="1.8" />
+      </g>
+    </svg>
+    <h1 id="author-name" class:list={{ 'long-name': Array.from(name).length > 4 }}>
+      {name}
+    </h1>
+    <div class="roman-name" lang="en">{profile.name}</div>
+  </div>
+  {description && <p>{description}</p>}
+  <div class="study-profiles">
+    <a href={profile.github} target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.23-1.6-1.23-1.6-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.2 3.2.93.1-.72.38-1.2.7-1.48-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.14-2.95-.11-.27-.49-1.39.11-2.91 0 0 .93-.3 3.03 1.13a10.4 10.4 0 0 1 5.51 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.12 2.91.71.77 1.14 1.75 1.14 2.95 0 4.23-2.57 5.15-5.02 5.43.4.34.75 1.01.75 2.04v3.01c0 .3.2.64.76.53A11 11 0 0 0 12 1Z" />
+      </svg>GitHub
+    </a>
+    <span aria-hidden="true"></span>
+    <a href={profile.scholar} target="_blank" rel="noopener noreferrer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m1.5 9 10.5-5 10.5 5L12 14ZM5.5 11v5.6q6.5 5 13 0V11M22.5 9v7"/>
+      </svg>Semantic Scholar
+    </a>
+  </div>
+</div>

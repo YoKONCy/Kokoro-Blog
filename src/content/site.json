@@ -1,0 +1,10 @@
+{
+  "site.title": "秋月佑空",
+  "site.logo_text": "YoKONCy",
+  "site.description": "我研究向量检索与数据系统，也为 AI 伙伴构建长期记忆。",
+  "hero.title": "秋月佑空",
+  "hero.description": "我研究向量检索与数据系统，也为 AI 伙伴构建长期记忆。",
+  "footer.text": "© {year} 秋月佑空",
+  "comment.tpm_limit": "5",
+  "comment.tpm_window": "600"
+}

@@ -1,6 +1,6 @@
 /* ===================================
    Admin Panel Styles — 管理后台专属样式
-   遵循赛博终端 × 毛玻璃设计语言
+   与前台共用日夜配色和字体
    =================================== */
 
 /* ===== 登录页 ===== */
@@ -47,13 +47,13 @@
   height: 56px;
   margin: 0 auto 1rem;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  background: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  color: white;
-  box-shadow: 0 4px 16px oklch(0.65 0.18 280 / 0.3);
+  color: var(--color-bg);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
 .admin-login-title {
@@ -106,7 +106,7 @@
 
 .admin-form-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px oklch(0.65 0.18 280 / 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 12%, transparent);
 }
 
 .admin-form-input.is-error {
@@ -139,13 +139,13 @@
 
 .admin-btn-primary {
   width: 100%;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-  color: white;
-  box-shadow: 0 4px 12px oklch(0.65 0.18 280 / 0.25);
+  background: var(--color-primary);
+  color: var(--color-bg);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--gold) 25%, transparent);
 }
 
 .admin-btn-primary:hover {
-  box-shadow: 0 6px 20px oklch(0.65 0.18 280 / 0.35);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--gold) 35%, transparent);
   transform: translateY(-1px);
 }
 
@@ -332,7 +332,7 @@
 .admin-table td {
   padding: 0.875rem 1rem;
   color: var(--color-text);
-  border-bottom: 1px solid oklch(0.90 0.02 280 / 0.2);
+  border-bottom: 1px solid var(--rule);
   vertical-align: middle;
 }
 
@@ -341,7 +341,7 @@
 }
 
 .admin-table tr:hover td {
-  background: oklch(0.65 0.18 280 / 0.04);
+  background: color-mix(in srgb, var(--gold) 4%, transparent);
 }
 
 .admin-table-title {
@@ -428,7 +428,7 @@
 }
 
 .admin-action-btn:hover {
-  background: oklch(0.65 0.18 280 / 0.1);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
   color: var(--color-primary);
 }
 
@@ -453,7 +453,7 @@
 .admin-btn-ghost:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);
-  background: oklch(0.65 0.18 280 / 0.05);
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
 }
 
 .admin-btn-danger {
@@ -467,8 +467,8 @@
 }
 
 .admin-btn-success {
-  background: linear-gradient(135deg, var(--color-success), oklch(0.60 0.17 150));
-  color: white;
+  background: var(--color-success);
+  color: var(--color-bg);
   box-shadow: 0 2px 8px oklch(0.70 0.17 150 / 0.25);
 }
 
@@ -527,9 +527,39 @@
 
 .admin-form-textarea:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px oklch(0.65 0.18 280 / 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 12%, transparent);
 }
 
+.admin-avatar-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin-top: .75rem;
+  font-size: .84rem;
+  cursor: pointer;
+  accent-color: var(--gold);
+}
+.admin-content-hint {
+  font-size: .9rem;
+  line-height: 1.9;
+  color: var(--color-text-secondary);
+  margin-bottom: 1.25rem;
+}
+.admin-content-hint a, .admin-content-hint code { color: var(--gold); }
+.admin-content-group > summary { font-weight: 600; overflow-wrap: anywhere; }
+.admin-content-group[open] > summary { border-bottom: 1px solid var(--rule); padding-bottom: .9rem; margin-bottom: 1rem; }
+.admin-content-group .admin-form-group { min-width: 0; margin-bottom: .5rem; }
+.admin-content-wide { grid-column: 1 / -1; }
+.admin-source { font: .88rem/1.7 var(--font-mono); tab-size: 2; }
+.admin-content-group pre {
+  padding: 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 26rem;
+  overflow: auto;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+}
 .admin-form-help {
   font-size: 0.75rem;
   color: var(--color-text-muted);
@@ -604,7 +634,7 @@
 .admin-page-btn.active {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: white;
+  color: var(--color-bg);
 }
 
 .admin-page-btn:disabled {
@@ -701,7 +731,7 @@
   height: 40px;
   border-radius: var(--radius-full);
   object-fit: cover;
-  background: oklch(0.65 0.18 280 / 0.1);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
   flex-shrink: 0;
 }
 
@@ -737,7 +767,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 0;
-  border-bottom: 1px solid oklch(0.90 0.02 280 / 0.2);
+  border-bottom: 1px solid var(--rule);
 }
 
 .admin-rank-item:last-child {
@@ -748,7 +778,7 @@
   width: 24px;
   height: 24px;
   border-radius: var(--radius-full);
-  background: oklch(0.65 0.18 280 / 0.1);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
   color: var(--color-primary);
   font-size: 0.75rem;
   font-weight: 700;
@@ -759,8 +789,8 @@
 }
 
 .admin-rank-item:nth-child(1) .admin-rank-num {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-bg);
 }
 
 .admin-rank-slug {
@@ -1028,7 +1058,7 @@
 }
 
 .admin-editor-toolbar button:hover {
-  background: oklch(0.65 0.18 280 / 0.1);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
   color: var(--color-primary);
 }
 
@@ -1071,7 +1101,7 @@
 
 .admin-editor-textarea:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px oklch(0.65 0.18 280 / 0.08);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 8%, transparent);
 }
 
 .admin-editor-textarea::placeholder {

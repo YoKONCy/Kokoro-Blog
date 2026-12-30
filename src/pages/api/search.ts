@@ -2,7 +2,7 @@
  * 搜索 API — GET /api/search?q=keyword
  */
 import type { APIRoute } from 'astro';
-import { searchPosts } from '@/lib/cloudflare/search';
+import { searchPosts } from '@/lib/content/posts';
 import { getDB } from '@/lib/cloudflare/env';
 
 export const prerender = false;
@@ -18,7 +18,6 @@ export const GET: APIRoute = async ({ url }) => {
     }
 
     const db = await getDB();
-    if (!db) return Response.json({ success: false, error: 'D1 不可用' }, { status: 503 });
     const results = await searchPosts(db, query);
 
     return Response.json({ success: true, data: { results, query } });

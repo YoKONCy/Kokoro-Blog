@@ -1,64 +1,64 @@
 ---
-/**
- * BaseLayout — 根布局
- * 所有页面继承此布局
- * 所有页面级样式已提取到 src/styles/ 下的全局 CSS 文件
- * 避免 View Transitions 时 scoped 样式丢失
- */
 import { ClientRouter } from 'astro:transitions';
 import BaseHead from '@/components/seo/BaseHead.astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
-import CustomCursor from '@/components/ui/CustomCursor.astro';
 import MermaidRenderer from '@/components/ui/MermaidRenderer.astro';
 import CodeBlockEnhancer from '@/components/ui/CodeBlockEnhancer.astro';
 import KatexRenderer from '@/components/ui/KatexRenderer.astro';
 import ImageLightbox from '@/components/ui/ImageLightbox.astro';
 import ToastContainer from '@/components/ui/ToastContainer.astro';
 import LoadingBar from '@/components/ui/LoadingBar.astro';
-import CyberPet from '@/components/ui/CyberPet.astro';
+import { loadSiteConfig, type SiteConfig } from '@/lib/settings';
+import { getDB } from '@/lib/cloudflare/env';
 import type { SEOProps } from '@/lib/seo';
 
 import '@/styles/global.css';
-import '@/styles/prose.css';
-import '@/styles/transitions.css';
 import '@/styles/layout.css';
-import '@/styles/comments.css';
 import '@/styles/blog.css';
-import '@/styles/cursor.css';
-import '@/styles/toast.css';
-import '@/styles/home.css';
 import '@/styles/post.css';
+import '@/styles/prose.css';
+import '@/styles/comments.css';
 import '@/styles/search.css';
+import '@/styles/toast.css';
 import '@/styles/admin.css';
+import '@/styles/transitions.css';
 
 interface Props extends SEOProps {
+  config?: SiteConfig;
   hideHeaderFooter?: boolean;
 }
 
-const { hideHeaderFooter = false, ...seoProps } = Astro.props;
+const { hideHeaderFooter = false, config: supplied, ...seoProps } = Astro.props;
+const config = supplied ?? await loadSiteConfig(hideHeaderFooter ? null : await getDB() ?? null);
+const home = Astro.url.pathname === '/';
+const hasMarkdown = !!seoProps.article || Astro.url.pathname.replace(/\/$/, '') === '/about' || hideHeaderFooter;
 ---
-
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <BaseHead {...seoProps} />
+    <BaseHead {...seoProps} config={config} />
     <ClientRouter />
   </head>
-  <body>
-    <div class="global-bg"></div>
-    <div class="global-bg-overlay"></div>
-    {!hideHeaderFooter && <Header />}
-    <main class={`main-content ${hideHeaderFooter ? 'is-admin-root' : ''}`} id="main-content">
+  <body class:list={{ 'is-home': home }}>
+    {!hideHeaderFooter && (
+      <>
+        <a class="skip-link" href="#main-content">跳到正文</a>
+        <Header config={config} />
+      </>
+    )}
+    <main class:list={['main-content', { 'is-admin-root': hideHeaderFooter }]} id="main-content" tabindex="-1">
       <slot />
     </main>
-    {!hideHeaderFooter && <Footer />}
+    {!hideHeaderFooter && <Footer config={config} />}
     <LoadingBar />
-    <CyberPet />
-    <CustomCursor />
-    <MermaidRenderer />
-    <CodeBlockEnhancer />
-    <KatexRenderer />
+    {hasMarkdown && (
+      <>
+        <MermaidRenderer />
+        <CodeBlockEnhancer />
+        <KatexRenderer />
+      </>
+    )}
     <ImageLightbox />
     <ToastContainer />
   </body>

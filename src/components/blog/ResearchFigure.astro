@@ -1,0 +1,64 @@
+---
+import type { Home } from '@/lib/content/model';
+
+interface Props { figure: Home['studies'][number]['figure'] }
+const { figure } = Astro.props;
+
+// 三幅插图只表达研究概念，不绘制实验指标。
+const shells = [0, 1, 2, 3];
+const angles = Array.from({ length: 8 }, (_, i) => 45 * i);
+const signal = figure !== 'steps' ? [] : Array.from({ length: 201 }, (_, i) => {
+  const t = i / 200;
+  const y = 88 - 38 * Math.sin(t * Math.PI * 2.5 - .8) - 14 * Math.sin(t * Math.PI * 5);
+  return [60 + i, Math.round(y * 10) / 10];
+});
+const steps = signal.flatMap(([x, y], i) => {
+  const level = (v: number) => 12 + Math.round((v - 12) / 24) * 24;
+  const prev = i ? level(signal[i-1][1]) : level(y);
+  if (prev !== level(y)) return [[x, prev], [x, level(y)]];
+  return i === 0 || i === signal.length - 1 ? [[x, level(y)]] : [];
+});
+---
+<div class:list={['study-figure', figure]} aria-hidden="true">
+  <svg viewBox="0 0 320 176" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round">
+    {figure === 'layers' && (
+      <g>
+        <g stroke-dasharray="2 4" opacity=".75">
+          <path d="M73 52v79M247 52v79M160 14v151M116 33v106M204 33v106" />
+        </g>
+        {shells.map(i => (
+          <g transform={`translate(160 ${52 + i * 24})`}>
+            <path d="M-87 0 0-37 87 0 0 37Z" fill="var(--plate)" fill-opacity=".68"/>
+            <path d="M-44-18.5 44 18.5M-44 18.5 44-18.5" opacity=".6"/>
+            <path d="M-87 0 0 37 87 0" stroke="var(--trace)" />
+          </g>
+        ))}
+        <g fill="var(--trace)" stroke="none">
+          {shells.map(i => <circle cx="160" cy={89 + i * 24} r="2.7"/>)}
+        </g>
+        <path d="M160 89v72" stroke="var(--trace)" stroke-width="1.6"/>
+      </g>
+    )}
+    {figure === 'disk' && (
+      <g transform="translate(160 88)">
+        <circle r="71" />
+        {angles.map(angle => (
+          <g transform={`rotate(${angle})`}>
+            <path d="M50.2-50.2A71 71 0 0 0 50.2 50.2" />
+            <path d="M71 0A29.4 29.4 0 0 1 50.2-50.2M71 0A14.1 14.1 0 0 1 65.6-27.2M65.6-27.2A14.1 14.1 0 0 1 50.2-50.2" opacity=".78" />
+            <circle cx="29.4" r="2.25" fill="var(--trace)" stroke="none" />
+          </g>
+        ))}
+        <path d="M-65.6 27.2A171.4 171.4 0 0 1 65.6 27.2" stroke="var(--trace)" stroke-width="2.1"/>
+      </g>
+    )}
+    {figure === 'steps' && (
+      <g>
+        {[36, 60, 84, 108, 132].map(y => <path d={`M44 ${y}h232`} opacity=".44" stroke-dasharray="3 4" />)}
+        <polyline points={signal.join(' ')} stroke-width="1.75" />
+        <polyline points={steps.join(' ')} stroke="var(--trace)" stroke-width="2" />
+        {[0, 50, 100, 150, 200].map(i => <circle cx={signal[i][0]} cy={signal[i][1]} r="2.6" fill="currentColor"/>)}
+      </g>
+    )}
+  </svg>
+</div>

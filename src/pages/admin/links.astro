@@ -6,72 +6,40 @@
 export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
-import { getLinks, createLink, updateLink, deleteLink } from '@/lib/cloudflare/d1';
 import { getDB } from '@/lib/cloudflare/env';
+import { editForm, field } from '@/lib/content/admin';
+import { pretty } from '@/lib/content/model';
 
 const db = await getDB();
-
-let message = '';
-let messageType = '';
-
-// 处理 POST 操作
-if (Astro.request.method === 'POST' && db) {
-  try {
-    const formData = await Astro.request.formData();
-    const action = formData.get('action')?.toString();
-
-    if (action === 'create') {
-      const name = formData.get('name')?.toString()?.trim();
-      const url = formData.get('url')?.toString()?.trim();
-      const avatar = formData.get('avatar')?.toString()?.trim();
-      const description = formData.get('description')?.toString()?.trim();
-
-      if (!name || !url) {
-        message = '名称和 URL 不能为空';
-        messageType = 'error';
-      } else {
-        await createLink(db, { name, url, avatar: avatar || undefined, description: description || undefined });
-        message = '友链添加成功';
-        messageType = 'success';
-      }
-    } else if (action === 'update') {
-      const id = formData.get('id')?.toString();
-      const name = formData.get('name')?.toString()?.trim();
-      const url = formData.get('url')?.toString()?.trim();
-      const avatar = formData.get('avatar')?.toString()?.trim();
-      const description = formData.get('description')?.toString()?.trim();
-
-      if (id && name && url) {
-        await updateLink(db, id, { name, url, avatar: avatar || undefined, description: description || undefined });
-        message = '友链更新成功';
-        messageType = 'success';
-      }
-    } else if (action === 'delete') {
-      const id = formData.get('id')?.toString();
-      if (id) {
-        await deleteLink(db, id);
-        message = '友链已删除';
-        messageType = 'success';
-      }
-    }
-  } catch (e) {
-    message = '操作失败';
-    messageType = 'error';
+const { links, version, message, messageType, submitted } = await editForm(db, Astro.request, (form, content) => {
+  const action = field(form, 'action');
+  const id = field(form, 'id');
+  const items = [...content.links];
+  const index = items.findIndex(item => item.id === id);
+  if (action !== 'create' && index < 0) throw new Error('links.json · 找不到该友链');
+  if (action === 'delete') items.splice(index, 1);
+  else {
+    const order = field(form, 'sort_order').trim();
+    const next = {
+      name: field(form, 'name').trim(), url: field(form, 'url').trim(),
+      sort_order: order ? Number(order) : items[index]?.sort_order ?? (items.at(-1)?.sort_order ?? -1) + 1,
+      avatar: field(form, 'avatar').trim() || null, description: field(form, 'description').trim() || null,
+    };
+    if (action === 'create') items.push({ id: crypto.randomUUID(), ...next });
+    else if (action === 'update') items[index] = { ...items[index], ...next };
+    else throw new Error('links.json · 未知操作');
   }
-}
-
-let links: Awaited<ReturnType<typeof getLinks>> = [];
-if (db) {
-  try {
-    links = await getLinks(db);
-  } catch (e) {
-    console.error('[admin/links] 加载友链失败:', e);
-  }
-}
+  return { 'links.json': pretty(items) };
+});
 
 // 是否显示编辑表单
 const editId = Astro.url.searchParams.get('edit');
-const editLink = editId ? links.find(l => l.id === editId) : null;
+const current = editId ? links.find(l => l.id === editId) : null;
+const editLink = submitted && field(submitted, 'action') !== 'delete' ? {
+  id: current?.id, name: field(submitted, 'name'), url: field(submitted, 'url'),
+  avatar: field(submitted, 'avatar'), description: field(submitted, 'description'),
+  sort_order: field(submitted, 'sort_order'),
+} : current;
 ---
 
 <AdminLayout title="友链管理" description="管理站点友情链接">
@@ -89,11 +57,12 @@ const editLink = editId ? links.find(l => l.id === editId) : null;
     <!-- 添加/编辑 表单 -->
     <div class="admin-inline-form">
       <h3 class="admin-settings-panel-title">
-        {editLink ? '✏️ 编辑友链' : '➕ 添加友链'}
+        {current ? '✏️ 编辑友链' : '➕ 添加友链'}
       </h3>
       <form method="POST">
-        <input type="hidden" name="action" value={editLink ? 'update' : 'create'} />
-        {editLink && <input type="hidden" name="id" value={editLink.id} />}
+        <input type="hidden" name="version" value={version} />
+        <input type="hidden" name="action" value={current ? 'update' : 'create'} />
+        {current && <input type="hidden" name="id" value={current.id} />}
 
         <div class="admin-form-row">
           <div class="admin-form-group">
@@ -110,7 +79,7 @@ const editLink = editId ? links.find(l => l.id === editId) : null;
         <div class="admin-form-row">
           <div class="admin-form-group">
             <label class="admin-form-label" for="link-avatar">头像 URL</label>
-            <input type="url" id="link-avatar" name="avatar" class="admin-form-input"
+            <input type="text" inputmode="url" id="link-avatar" name="avatar" class="admin-form-input"
               value={editLink?.avatar ?? ''} placeholder="https://..." />
           </div>
           <div class="admin-form-group">
@@ -120,10 +89,14 @@ const editLink = editId ? links.find(l => l.id === editId) : null;
           </div>
         </div>
 
+        <div class="admin-form-group">
+          <label class="admin-form-label" for="link-sort">显示顺序（数值越小越靠前）</label>
+          <input type="number" step="1" id="link-sort" name="sort_order" class="admin-form-input" value={editLink?.sort_order ?? ''} placeholder="默认排在最后" />
+        </div>
         <div class="admin-settings-actions">
-          {editLink && <a href="/admin/links" class="admin-btn admin-btn-sm admin-btn-ghost">取消</a>}
+          {current && <a href="/admin/links" class="admin-btn admin-btn-sm admin-btn-ghost">取消</a>}
           <button type="submit" class="admin-btn admin-btn-sm admin-btn-success">
-            {editLink ? '保存修改' : '添加友链'}
+            {current ? '保存修改' : '添加友链'}
           </button>
         </div>
       </form>
@@ -153,6 +126,7 @@ const editLink = editId ? links.find(l => l.id === editId) : null;
                 </svg>
               </a>
               <form method="POST" style="display:inline" onsubmit="return confirm('确定删除此友链？')">
+                <input type="hidden" name="version" value={version} />
                 <input type="hidden" name="action" value="delete" />
                 <input type="hidden" name="id" value={link.id} />
                 <button type="submit" class="admin-action-btn is-danger" title="删除">

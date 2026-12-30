@@ -1,87 +1,28 @@
-# 视觉设计系统：二次元 × 现代科技
+# 山间研究室
 
-## 设计语言关键词
+首页由署名、工程与创作、研究选读、近期帖文四部分构成。封面将山间书房作为远景，人物留在画面右侧，署名与个人链接占左侧。窄屏把署名移至画面下方。
 
-- 柔和渐变（樱粉→薰衣草紫→天空蓝）
-- 圆角 + 柔和阴影（不锐利，有"Q弹"感）
-- 微光/发光效果（glow, bloom）
-- 动态背景（粒子、星空、樱花飘落等，CSS/Canvas 实现）
-- 卡片式布局 + 毛玻璃（glassmorphism）
-- 可爱的微交互（hover 弹跳、彩蛋）
-- 日/夜模式 = 白天明亮清新 / 夜晚深邃星空
+## 内容与配置
 
-## 配色方案（OKLCH 色彩空间）
+- `src/content/home.json` 的 `scenes` 管理两幅同机位原画。浅色使用 `public/images/study-morning.webp`，深色使用 `public/images/study.webp`。对外分享图沿用夜景，旧版 `kokoro1.webp` 保留。
+- `src/content/home.json` 集中管理个人链接、项目与研究。首页和搜索共享这些数据。项目为 Astrmira 的 TriviumDB 与 infOS。标题和源码链接指向仓库，文档单独提供入口。
+- `src/assets/pero.svg` 参照 [Astrmira/infOS 官网的探头形象](https://github.com/Astrmira/infOS/blob/main/packages/site/public/art/pero-peek.webp) 绘制 SVG 线稿。两侧作品图形共用主题色与描线方式。
+- 研究条目标注预印本和 arXiv 编号。`ResearchFigure.astro` 的图形只解释概念，不代表实验结果。
+- `src/content/site.json` 提供站点文案，`about.md` 控制个人简介和头像。页头右侧和关于页共用 `ProfileAvatar.astro`，默认照片是 `src/assets/avatar.webp`。
+- `src/components/blog/PostArchive.astro` 共用帖文和标签分页，列表标题使用「帖文 / Posts」，首页使用「近期帖文 / Recent Posts」。摘要不参与估算阅读时长。
 
-| 角色 | Token | 值 |
-|------|-------|-----|
-| 主色（薰衣草紫） | `--color-primary` | `oklch(0.65 0.18 280)` |
-| 主色亮 | `--color-primary-light` | `oklch(0.80 0.12 280)` |
-| 主色暗 | `--color-primary-dark` | `oklch(0.50 0.22 280)` |
-| 强调色（樱花粉） | `--color-accent` | `oklch(0.75 0.14 350)` |
-| 强调色亮 | `--color-accent-light` | `oklch(0.88 0.08 350)` |
-| 辅助色（天空蓝） | `--color-sky-custom` | `oklch(0.72 0.14 230)` |
+## 字体与配色
 
-### 表面色
+- 标题由本地打包的 Newsreader 和思源宋体简体中文版排印。Allura 用于首页和关于页的英文署名，正文用系统无衬线字体，代码使用等宽字体。
+- `global.css` 统一定义色彩、字号基准、留白和焦点。浅色使用暖白、松绿与铜色，深色使用暖炭黑、亚麻白与香槟金。项目与研究图版共用灰绿、灰紫、石墨三组颜色。`public/images/grain.svg` 提供低对比度的纸面颗粒。
+- `cover.css` 负责封面和署名，`home.css` 负责三个章节。两个文件只在首页引入。`layout.css` 负责导航、日月开关和页脚。
+- 阅读区最大宽度为 730px。长公式、数据表格和代码各自在容器内横向滚动。代码高亮取色于 `prose.css` 中的主题变量，Mermaid 图表在切换主题时按当前颜色重绘。
 
-| 亮色模式 | 暗色模式 |
-|---------|---------|
-| bg: `oklch(0.985 0.005 280)` | bg: `oklch(0.13 0.025 280)` |
-| surface: `oklch(0.97 0.008 280)` | surface: `oklch(0.17 0.03 280)` |
-| border: `oklch(0.90 0.02 280)` | border: `oklch(0.28 0.04 280)` |
+## 交互与动效
 
-## 字体策略
-
-| 用途 | 字体 | Token | 说明 |
-|------|------|-------|------|
-| 标题 | Space Grotesk + 霞鹜文楷 | `--font-display` | 赛博科技感英文 + 优雅手写风中文，极具二次元张力 |
-| 正文 | Quicksand + 霞鹜文楷 | `--font-sans` | 圆润可爱的英文配上优雅中文，视觉体验极佳 |
-| 代码 | Fira Code | `--font-mono` | 等宽，圆润连字，回退到 JetBrains Mono |
-
-## 暗色模式策略
-
-- 使用 `class` 策略（`<html class="dark">`）
-- Tailwind v4: `@custom-variant dark (&:where(.dark, .dark *))`
-- 用户偏好存入 `localStorage`，首次访问跟随系统
-- 初始化脚本放在 `<head>` 内联防闪烁
-
-## 核心 CSS 工具类
-
-| 类名 | 效果 |
-|------|------|
-| `.glass` | 毛玻璃效果 |
-| `.glow-card` | 发光卡片（hover 上浮 + 发光阴影） |
-| `.gradient-text` | 渐变文字（紫→粉） |
-| `.animate-slide-up` | 从下方滑入动画 |
-| `.animate-bounce-in` | hover 弹跳 |
-| `.animate-float` | 浮动动画 |
-| `.stagger > *` | 子元素交错入场 |
-| `.skeleton` | 骨架屏闪光占位动画 |
-
-## 毛玻璃 (Glassmorphism) 参数
-
-| 组件 | 配置 |
-|------|------|
-| 导航栏/Footer | `backdrop-filter: blur(20px) saturate(180%)` + 高透明度 `var(--color-surface)` |
-| 文章承托板 | 左侧发光彩带 + 右上角星空水印 `✦` |
-| 代码块 | `backdrop-filter: blur(12px)` + `oklch(0.12 0.05 280 / 0.8)` 深色底 |
-
-## 自定义鼠标指针 (Custom Cursor) 参数
-
-| 属性 | 值 |
-|------|-----|
-| 内点跟随 | `translate3d` 零延迟 GPU 加速 |
-| 外圈跟随 | `rAF` + 0.3 lerp 线性插值系数 |
-| 悬停反馈 | 可点击元素外圈变大发光 |
-| 触摸屏 | 自动禁用 (`@media (pointer: coarse)`) |
-| View Transitions | `transition:persist` 确保跨页保持 |
-
-## 微交互参数
-
-| 元素 | 效果 |
-|------|------|
-| 按钮 `:active` | `scale(0.95)` 下压反馈 |
-| 文章卡片 `:hover` | `translateY(-6px)` + 光晕阴影 |
-| 标签 `:hover` | `#` 前缀 + `translateY(-2px)` 跳跃 |
-| 智能导航栏 | 向下滚动隐藏 / 向上滑出，5px 阈值防抖 |
-| 回到顶部 | 纯 SVG 赛博小幽灵（眨眼 + 笑脸 + 尾焰起飞） |
-| 首页 Slogan | 打字机逐字打出 + 闪烁光标 |
+- 首次访问跟随系统主题，手动修改保存在 `theme`。同一浏览器的标签页同步选择，封面与大图预览读取当前主题。
+- 工程区展开示例说明记忆写入和查询。研究区通过原生 `details` 切换论文摘要和概念图。
+- 页内锚点与返回顶部使用浏览器原生滚动。按 `/` 进入搜索，输入框内保留原有按键行为。
+- `ReadingTools.astro` 从文章标题的现有标识生成目录，跟随当前章节，也可复制文章链接。
+- 移动端导航和大图预览使用原生对话框，支持 Escape 关闭。
+- `transitions.css` 负责首页入场、路由切换与减少动态效果偏好。导航和阅读工具在页面切换前解除全局监听。

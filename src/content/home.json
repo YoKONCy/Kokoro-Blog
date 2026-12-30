@@ -1,0 +1,107 @@
+{
+  "profile": {
+    "name": "Wenxuan Xiao",
+    "github": "https://github.com/YoKONCy",
+    "organization": "https://github.com/Astrmira",
+    "institute": "https://www.astrmira.com/zh-cn/",
+    "society": "https://astrmira.org/zh/members/wenxuan-xiao/",
+    "scholar": "https://www.semanticscholar.org/author/Wen-Xuan-Xiao/2387228387",
+    "orcid": "https://orcid.org/0009-0003-3363-0391",
+    "role": "独立研究者",
+    "organizationName": "Astrmira"
+  },
+  "scenes": {
+    "light": {
+      "title": "清晨研究室",
+      "src": "/images/study-morning.webp",
+      "alt": "晨光从山间照进书房，粉发研究者伏案写字，椅背挂着白色狐面具"
+    },
+    "dark": {
+      "title": "深夜研究室",
+      "src": "/images/study.webp",
+      "alt": "山间夜色里，粉发研究者在台灯下推敲一张图，椅背挂着白色狐面具"
+    }
+  },
+  "projects": [
+    {
+      "key": "trivium",
+      "title": "TriviumDB",
+      "topic": "嵌入式数据库",
+      "description": "用 Rust 将向量、图和文档放进同一个存储内核。一次查询就能先找到相似片段，再沿关系图追溯它们的上下文。",
+      "tools": [
+        "Rust",
+        "TQL",
+        "QuIVer"
+      ],
+      "keywords": "检索引擎 AI 记忆 图数据库 Python Node.js RAG",
+      "url": "https://github.com/Astrmira/TriviumDB",
+      "guide": "https://github.com/Astrmira/TriviumDB/blob/master/docs/api-reference.md",
+      "guideTitle": "API 文档"
+    },
+    {
+      "key": "infos",
+      "title": "infOS",
+      "topic": "AI 伙伴运行时",
+      "description": "让 Pero 记得你们的约定。infOS 用 TriviumDB 找回共同经历，让 AI 伙伴延续对话，也能调用工具完成任务。",
+      "tools": [
+        "TypeScript",
+        "Electron",
+        "Vue"
+      ],
+      "keywords": "Agent 记忆 人格 智能体 Pero PeroperoChat 萌动链接 Hono",
+      "url": "https://github.com/Astrmira/infOS",
+      "guide": "https://wiki.perofamily.top",
+      "guideTitle": "使用指南"
+    }
+  ],
+  "story": {
+    "title": "从存储到记忆",
+    "subtitle": "这两个项目如何配合？",
+    "steps": [
+      {
+        "project": "infOS",
+        "title": "记下一件事",
+        "text": "比如你告诉伙伴「等雨停了，一起去看海吧」。infOS 可以把这段经历整理成一条带有时间和来源的记忆。"
+      },
+      {
+        "project": "TriviumDB",
+        "title": "建立关联",
+        "text": "把记忆对应的向量、文本和关系联系起来。之后再聊起海边，即使措辞不同，也能从语义和关联中寻找线索。"
+      },
+      {
+        "project": "infOS",
+        "title": "再次想起",
+        "text": "当你说「周末放晴了」，infOS 会筛选与当下有关的记忆，把合适的片段交给伙伴。那次约定就有机会在对话中重新出现。"
+      }
+    ]
+  },
+  "studies": [
+    {
+      "figure": "disk",
+      "title": "Pelorus",
+      "topic": "双曲向量检索",
+      "description": "把向量的半径和方向分开存储，在双曲空间中沿图搜索近邻。低比特编码能为这个过程节省多少内存？",
+      "paper": "Pelorus: Warped-Product Graph Indexing for Hyperbolic Vector Search",
+      "id": "2611.22159",
+      "url": "https://astrmira.org/en/research/2611-22159/"
+    },
+    {
+      "figure": "steps",
+      "title": "低比特量化",
+      "topic": "向量检索",
+      "description": "压缩向量后，哪些近邻仍会留在检索结果里？从排序边界出发，考察量化对选择的影响。",
+      "paper": "When Does Low-Bit Quantization Preserve the Decisions of Vector Search?",
+      "id": "2609.09854",
+      "url": "https://astrmira.org/en/research/2609-09854/"
+    },
+    {
+      "figure": "layers",
+      "title": "TriviumDB",
+      "topic": "嵌入式数据库",
+      "description": "让向量、图、文档与稀疏文本共用一份写入日志，在有限内存下管理智能体的长期记忆。",
+      "paper": "TriviumDB: Resource-Bounded Embedded Vector, Graph, and Document Storage for Agentic Data Engineering",
+      "id": "2612.11517",
+      "url": "https://astrmira.org/en/research/2612-11517/"
+    }
+  ]
+}

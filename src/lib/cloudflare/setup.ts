@@ -1,6 +1,9 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { getDB } from './env';
 import { setSetting } from './d1';
+import { tableSQL } from '../content/cloud';
+import { pretty } from '../content/model';
+import { contentOf, getState, saveChanges } from '../content/store';
 
 const SCHEMA_SQL = `
 -- ===================================
@@ -86,6 +89,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 -- 评论 IP 限流索引
 CREATE INDEX IF NOT EXISTS idx_comments_ip_time ON comments(ip_hash, created_at);
+${tableSQL};
 `;
 
 /**
@@ -128,8 +132,13 @@ export async function executeSetup(db: D1Database, passwordHash: string, siteNam
     await db.batch(statements);
   }
 
-  // 写入基础配置
+  // 站点名称属于可编辑文档，初始化凭据只写入数据库。
+  const state = await getState(db);
+  const { site } = contentOf(state);
+  if (siteName.trim() && siteName.trim() !== site['site.title']) {
+    await saveChanges(db, state, state.version, {
+      'site.json': pretty({ ...site, 'site.title': siteName.trim() }),
+    });
+  }
   await setSetting(db, 'admin.password', passwordHash);
-  await setSetting(db, 'site.title', siteName);
-  await setSetting(db, 'site.logo_text', siteName);
 }

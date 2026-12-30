@@ -1,0 +1,201 @@
+/* 封面只为署名提供景深。画面随主题切换，排版使用同一条中轴。 */
+.study {
+  --wash: 250 247 236;
+  --ink: #172d3b;
+  --inscription: #774622;
+  --orbit: #9f672f;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+}
+.dark .study {
+  --wash: 20 18 16;
+  --ink: #fcf5e7;
+  --inscription: #ebcba0;
+  --orbit: #e8c18a;
+}
+.study-backdrop, .study-scene, .scene-plane, .scene-plane img, .study-backdrop::before, .study-backdrop::after {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  pointer-events: none;
+}
+.study-backdrop {
+  z-index: -1;
+  background: var(--color-bg);
+  mask-image: linear-gradient(to top, transparent, black 13%);
+}
+.study-scene { z-index: -2; }
+.scene-plane { transform-origin: 74% 40%; }
+.scene-plane img {
+  object-fit: cover;
+  object-position: 60% 42%;
+  opacity: 0;
+  transition: opacity .58s ease;
+}
+html:not(.dark) .scene-plane [data-scene="light"],
+.dark .scene-plane [data-scene="dark"] { opacity: 1; }
+html:not(.dark) .dark-only, .dark .light-only { display: none; }
+.study-backdrop::before, .study-backdrop::after { content: ""; z-index: -1; }
+.study-backdrop::before {
+  background:
+    linear-gradient(90deg, rgb(var(--wash) / .84), rgb(var(--wash) / .8) 31%, rgb(var(--wash) / .70) 38%, transparent 60%),
+    linear-gradient(180deg, rgb(var(--wash) / .95), rgb(var(--wash) / .75) var(--header), transparent calc(var(--header) + 14%));
+}
+.dark .study-backdrop::before {
+  background:
+    linear-gradient(90deg, rgb(var(--wash) / .87), rgb(var(--wash) / .61) 34%, rgb(var(--wash) / .29) 48%, transparent 66%),
+    linear-gradient(180deg, rgb(var(--wash) / .94), rgb(var(--wash) / .61) var(--header), transparent calc(var(--header) + 15%));
+}
+.study-backdrop::after {
+  background: linear-gradient(to top, var(--color-bg) 1%, color-mix(in srgb, var(--color-bg) 89%, transparent) 7%, transparent 27%);
+}
+.study-inner {
+  position: relative;
+  min-height: clamp(552px, min(70svh, 48vw), 845px);
+  padding-block: calc(var(--header) + 32px) 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.byline {
+  width: 39%;
+  max-width: 31rem;
+  text-align: center;
+  text-shadow: 0 1px 16px rgb(var(--wash) / .8);
+}
+.title-credit, .study-profiles, .study-profiles a, .study-caption, .study-caption :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.title-credit {
+  font-size: .82rem;
+  letter-spacing: .16em;
+  gap: 1.1em;
+  font-weight: 500;
+}
+.title-credit a { text-transform: uppercase; letter-spacing: .21em; font-weight: 600; font-size: .83em; }
+.title-credit span { width: 5px; height: 5px; background: var(--inscription); rotate: 45deg; }
+.title-credit::before, .title-credit::after {
+  content: "";
+  height: 1px;
+  width: min(12%, 3rem);
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: .45;
+}
+.title-credit::after { transform: scaleX(-1); }
+.signature {
+  position: relative;
+  container-type: inline-size;
+  margin-block: clamp(2.4rem, 4.15vw, 4rem) clamp(2.5rem, 3.9vw, 4rem);
+}
+.nameplate-orbit {
+  position: absolute;
+  width: 115%;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  color: var(--orbit);
+  pointer-events: none;
+}
+.byline h1 {
+  position: relative;
+  font: 510 clamp(3.15rem, 6.4vw, 5.9rem)/1.19 var(--font-display);
+  font-size: 19cqi;
+  letter-spacing: .085em;
+  padding-left: .085em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.byline h1.long-name { font-size: 13.3cqi; letter-spacing: .025em; }
+.roman-name {
+  position: relative;
+  font: 400 clamp(2rem, 3.65vw, 3.65rem)/1.08 "Allura", var(--font-display);
+  color: var(--inscription);
+  rotate: -4deg;
+  margin-top: -.12em;
+}
+.byline p {
+  font-size: clamp(.975rem, 1.15vw, 1.14rem);
+  letter-spacing: .04em;
+  line-height: 1.95;
+  max-width: 20em;
+  margin-inline: auto;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.study-profiles { gap: clamp(1rem, 1.7vw, 1.7rem); margin-top: 1.05rem; flex-wrap: wrap; }
+.study-profiles a {
+  gap: .5rem;
+  min-height: 42px;
+  font-size: .91rem;
+  font-weight: 520;
+  letter-spacing: .015em;
+}
+.study-profiles span { background: currentColor; width: 1px; height: 13px; opacity: .45; }
+.study-profiles svg, .study-caption svg { transition: transform .36s var(--ease-spring); }
+.study-profiles a:hover, .title-credit a:hover { color: var(--inscription); }
+.study-profiles a:hover svg { transform: translateY(-3px); }
+.study-caption {
+  position: absolute;
+  inset: auto 0 clamp(.5rem, 1.5svh, 1.4rem);
+  color: var(--color-text-secondary);
+  gap: clamp(1rem, 2.3vw, 2.4rem);
+  font-size: .8rem;
+  letter-spacing: .15em;
+}
+.study-caption :is(a, button) { gap: .75rem; min-height: 44px; }
+.study-caption :is(a, button):hover { color: var(--gold); }
+.study-caption a:hover svg { transform: translateY(4px); }
+.study-caption button:hover svg { transform: scale(1.14); }
+.caption-rule {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, currentColor 23%, transparent);
+}
+.caption-rule::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--color-bg);
+  border: 1px solid var(--gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .byline { width: 42%; }
+  .scene-plane img { object-position: 61% 44%; }
+  .study-inner { min-height: 546px; padding-block: calc(var(--header) + 32px) 84px; }
+  .study-backdrop::before, .dark .study-backdrop::before {
+    background:
+      linear-gradient(90deg, rgb(var(--wash) / .88), rgb(var(--wash) / .86) 34%, rgb(var(--wash) / .75) 43%, transparent 68%),
+      linear-gradient(180deg, rgb(var(--wash) / .96), rgb(var(--wash) / .74) var(--header), transparent 28%);
+  }
+  .study-profiles { gap: .75rem; }
+  .study-profiles a { font-size: .84rem; }
+}
+@media (max-width: 760px) {
+  .study-inner { min-height: 0; padding-block: clamp(260px, 74vw, 405px) 84px; }
+  .study-backdrop { height: clamp(345px, 98vw, 548px); }
+  .scene-plane img { object-position: 84% 44%; }
+  .study-backdrop::before, .dark .study-backdrop::before {
+    background: linear-gradient(to bottom, rgb(var(--wash) / .98), rgb(var(--wash) / .75) var(--header), transparent 130px);
+  }
+  .study-backdrop::after {
+    background: linear-gradient(to top, var(--color-bg) 2%, color-mix(in srgb, var(--color-bg) 92%, transparent) 23%, transparent 51%);
+  }
+  .byline { width: min(100%, 23rem); margin-inline: auto; }
+  .title-credit { font-size: .75rem; gap: .75rem; }
+  .signature { margin-block: 2.45rem; }
+  .roman-name { font-size: clamp(2.2rem, 10vw, 2.6rem); }
+  .byline p { letter-spacing: .02em; font-size: .95rem; line-height: 1.85; }
+  .study-profiles { margin-top: .65rem; gap: .85rem; }
+  .study-profiles a { font-size: .85rem; }
+  .study-caption { font-size: .74rem; letter-spacing: .09em; }
+  .study-caption :is(a,button) { gap: .5rem; }
+}

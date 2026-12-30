@@ -7,6 +7,7 @@ export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
 import { getAllComments, deleteComment } from '@/lib/cloudflare/d1';
+import { library } from '@/lib/content/store';
 import { getDB } from '@/lib/cloudflare/env';
 import { formatDate } from '@/lib/date';
 
@@ -44,7 +45,9 @@ let total = 0;
 if (db) {
   try {
     const result = await getAllComments(db, pageSize, offset);
-    comments = result.comments;
+    const { posts } = await library(db);
+    const titles = new Map(posts.map(post => [post.slug, post.title]));
+    comments = result.comments.map(c => ({ ...c, post_title: titles.get(c.post_slug) }));
     total = result.total;
   } catch (e) {
     console.error('[admin/comments] 加载评论失败:', e);

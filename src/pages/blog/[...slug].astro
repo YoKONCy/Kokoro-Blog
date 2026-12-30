@@ -1,19 +1,23 @@
 ---
 /**
- * 文章详情页 — /blog/[...slug]
- * 从 D1 查询文章 + 运行时 Markdown 渲染（替代 Content Collections）
+ * 帖文详情页 — /blog/[...slug]
+ * 从内容目录读取帖文原稿，运行时渲染 Markdown
  * 样式已提取到 src/styles/post.css
  */
 export const prerender = false;
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import ReadingTools from '@/components/blog/ReadingTools.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import CommentSection from '@/components/blog/CommentSection.svelte';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/date';
 import { getReadingTime } from '@/lib/utils';
 import { generateArticleSchema } from '@/lib/seo';
-import { getPublishedPostBySlug, getAdjacentPosts, parseTags } from '@/lib/cloudflare/d1';
+import { parseTags } from '@/lib/cloudflare/d1';
+import { getAdjacentPosts } from '@/lib/content/posts';
+import { library } from '@/lib/content/store';
+import { loadSiteConfig } from '@/lib/settings';
 import { getDB } from '@/lib/cloudflare/env';
 import { renderMarkdown } from '@/lib/markdown';
 
@@ -23,14 +27,12 @@ if (!slug) {
 }
 
 const db = await getDB();
-if (!db) {
-  return new Response('数据库不可用', { status: 503 });
-}
+
 
 // 检查是否是管理员（允许预览草稿）
 let isAdmin = false;
 const cookieHeader = Astro.request.headers.get('cookie');
-if (cookieHeader) {
+if (cookieHeader && db) {
   const match = cookieHeader.match(/(?:^|;\s*)session=([^;]*)/);
   if (match) {
     const { validateSession } = await import('@/lib/cloudflare/d1');
@@ -38,14 +40,11 @@ if (cookieHeader) {
   }
 }
 
-// 根据身份获取文章
-let post;
-if (isAdmin) {
-  const { getPostBySlug } = await import('@/lib/cloudflare/d1');
-  post = await getPostBySlug(db, slug);
-} else {
-  post = await getPublishedPostBySlug(db, slug);
-}
+// 根据身份获取帖文
+const config = await loadSiteConfig(db ?? null);
+const { posts } = await library(db);
+const post = posts.find(p => p.slug === slug && (p.status === 'published' || isAdmin));
+if (isAdmin) Astro.response.headers.set('Cache-Control', 'private, no-store');
 
 if (!post) {
   return new Response(null, { status: 404, statusText: 'Not Found' });
@@ -58,7 +57,7 @@ const tags = parseTags(post.tags);
 const readingTime = getReadingTime(post.content);
 
 // 获取上一篇/下一篇
-const { prev: prevPost, next: nextPost } = await getAdjacentPosts(db, post.created_at);
+const { prev: prevPost, next: nextPost } = await getAdjacentPosts(db, post.slug);
 
 const pubDate = new Date(post.created_at);
 const updatedDate = post.updated_at !== post.created_at ? new Date(post.updated_at) : undefined;
@@ -70,12 +69,15 @@ const articleSchema = generateArticleSchema({
   updatedDate,
   heroImage: post.hero_image ?? undefined,
   tags,
-});
+}, Astro.url.origin, config);
 ---
 
 <BaseLayout
+  config={config}
   title={post.title}
   description={post.description}
+  image={post.hero_image ?? undefined}
+  noindex={post.status !== 'published'}
   article={{
     publishedTime: pubDate.toISOString(),
     modifiedTime: updatedDate?.toISOString(),
@@ -84,10 +86,12 @@ const articleSchema = generateArticleSchema({
 >
   <JsonLd data={articleSchema} />
 
-  <article class="post-page">
-    <!-- 文章头部 -->
+  <article class="post-page" data-post>
+    <!-- 帖文头部 -->
     <header class="post-header">
       <div class="post-meta-top">
+        <a href="/blog">← 全部帖文</a>
+        {post.status !== 'published' && <span>草稿预览</span>}
         <time datetime={pubDate.toISOString()}>
           {formatDate(pubDate)}
         </time>
@@ -100,19 +104,21 @@ const articleSchema = generateArticleSchema({
 
       <div class="post-tags">
         {tags.map(tag => (
-          <a href={`/blog/tag/${tag}`} class="post-tag">{tag}</a>
+          <a href={`/blog/tag/${encodeURIComponent(tag)}`} class="post-tag">#{tag}</a>
         ))}
       </div>
     </header>
 
+    <ReadingTools />
+
     <!-- 题图 -->
     {post.hero_image && (
       <div class="post-hero">
-        <img src={post.hero_image} alt={post.title} loading="eager" />
+        <img data-zoomable src={post.hero_image} alt={post.title} loading="eager" />
       </div>
     )}
 
-    <!-- 文章正文（运行时渲染的 HTML） -->
+    <!-- 帖文正文（运行时渲染的 HTML） -->
     <div class="post-content prose" set:html={contentHtml} />
 
     <!-- 更新时间 -->
@@ -149,7 +155,7 @@ const articleSchema = generateArticleSchema({
     if (!script) return;
     var slug = script.getAttribute('data-slug');
     if (!slug) return;
-    // 防止同一篇文章在同一 session 内重复计数
+    // 防止同一篇帖文在同一 session 内重复计数
     var key = 'pv:' + slug;
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, '1');

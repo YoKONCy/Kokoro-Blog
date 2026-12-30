@@ -5,11 +5,13 @@
  */
 import type { SEOProps } from '@/lib/seo';
 import { getPageTitle, SITE } from '@/lib/seo';
+import type { SiteConfig } from '@/lib/settings';
 
-interface Props extends SEOProps {}
+interface Props extends SEOProps { config: SiteConfig }
 
 const {
   title,
+  config,
   description,
   image,
   article,
@@ -17,9 +19,11 @@ const {
   noindex = false,
 } = Astro.props;
 
-const pageTitle = getPageTitle(title);
-const pageDescription = description || SITE.description;
-const pageImage = image ? `${SITE.url}${image}` : `${SITE.url}${SITE.ogImage}`;
+const { scenes, profile } = config.home;
+const siteTitle = config.get('site.title');
+const pageTitle = getPageTitle(title, siteTitle);
+const pageDescription = description || config.get('site.description');
+const pageImage = new URL(image || scenes.dark.src, Astro.url.origin).href;
 const canonical = canonicalUrl || Astro.url.href;
 ---
 
@@ -40,7 +44,7 @@ const canonical = canonicalUrl || Astro.url.href;
 <meta property="og:description" content={pageDescription} />
 <meta property="og:image" content={pageImage} />
 <meta property="og:url" content={canonical} />
-<meta property="og:site_name" content={SITE.title} />
+<meta property="og:site_name" content={siteTitle} />
 <meta property="og:locale" content={SITE.locale} />
 
 {article && (
@@ -58,42 +62,31 @@ const canonical = canonicalUrl || Astro.url.href;
 <meta name="twitter:description" content={pageDescription} />
 <meta name="twitter:image" content={pageImage} />
 
-<!-- Favicon -->
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<!-- 为透明图标使用新地址，避免沿用旧标签页的底色。 -->
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=2" />
 
 <!-- RSS 自动发现 -->
-<link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title={siteTitle} href="/rss.xml" />
 
-<!-- 首屏背景图预加载优化 -->
-<link rel="preload" href="/images/kokoro1.webp" as="image" />
-
-<!-- 字体预加载 -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-
-<!-- 优化 1：精简 Google Fonts 字重并使用预加载 -->
-<link rel="preload" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Quicksand:wght@400;600&family=Fira+Code:wght@400;500&family=Ma+Shan+Zheng&display=swap" as="style" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Quicksand:wght@400;600&family=Fira+Code:wght@400;500&family=Ma+Shan+Zheng&display=swap" />
-
-<!-- 优化 2：LXGW WenKai 中文字体体积巨大（4-8MB），改为异步加载避免阻塞首屏渲染 -->
-<link rel="preload" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css" as="style" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css" media="print" onload="this.media='all'" />
-<noscript>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css" />
-</noscript>
-
-<!-- 暗色模式初始化（防闪烁 + View Transitions 兼容） -->
-<script is:inline>
-  (function() {
+<!-- 首次绘制前确定主题，仅预加载当前时段的首页原画。 -->
+<script is:inline data-light={scenes.light.src} data-dark={scenes.dark.src}>
+  (() => {
     function applyTheme() {
-      const theme = localStorage.getItem('theme');
-      const isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.classList.toggle('dark', isDark);
+      let theme;
+      try { theme = localStorage.getItem('theme'); } catch { /* 禁用本地存储时跟随系统 */ }
+      const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      return dark;
     }
-    // 首次加载
-    applyTheme();
-    // View Transitions 导航后 DOM 被替换，需重新应用
+    const dark = applyTheme();
+    if (location.pathname === '/') {
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.fetchPriority = 'high';
+      preload.href = document.currentScript.dataset[dark ? 'dark' : 'light'];
+      document.head.append(preload);
+    }
     document.addEventListener('astro:after-swap', applyTheme);
   })();
 </script>

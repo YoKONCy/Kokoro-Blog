@@ -1,56 +1,28 @@
 ---
-/**
- * Footer — 网站底部
- */
-import { t } from '@/lib/i18n';
-import { loadSiteConfig } from '@/lib/settings';
-import { getDB } from '@/lib/cloudflare/env';
-
-const db = await getDB();
-const config = await loadSiteConfig(db ?? null);
-
-const siteTitle = config.get('site.title');
-const siteDescription = config.get('site.description');
-const footerText = config.get('footer.text');
-
-const currentYear = new Date().getFullYear();
+import Brand from './Brand.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { SiteConfig } from '@/lib/settings';
+interface Props { config: SiteConfig }
+const { config } = Astro.props;
+const { profile } = config.home;
+const year = String(new Date().getFullYear());
+const notice = config.get('footer.text') || `© ${year} ${config.get('site.title')}`;
 ---
-
-<footer class="footer">
-  <div class="footer-inner">
-    <!-- 上半部分 -->
-    <div class="footer-top">
-      <div class="footer-brand">
-        <span class="footer-logo">✦</span>
-        <span class="footer-name">{siteTitle}</span>
-        <p class="footer-desc">{siteDescription}</p>
-      </div>
-
-      <div class="footer-links">
-        <div class="footer-col">
-          <h4>{t('footer.nav')}</h4>
-          <a href="/">{t('nav.home')}</a>
-          <a href="/blog">{t('nav.blog')}</a>
-          <a href="/about">{t('nav.about')}</a>
-          <a href="/links">{t('nav.links')}</a>
-        </div>
-        <div class="footer-col">
-          <h4>{t('footer.subscribe')}</h4>
-          <a href="/rss.xml">RSS Feed</a>
-        </div>
-      </div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-line">
+      <Brand label={config.get('site.logo_text') || config.get('site.title')} />
+      <nav aria-label="站点与订阅">
+        <a href={profile.institute} target="_blank" rel="noopener noreferrer">{profile.organizationName} <Icon name="external" size={13} /></a>
+        <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub <Icon name="external" size={13} /></a>
+        <a href={profile.scholar} target="_blank" rel="noopener noreferrer">Semantic Scholar <Icon name="external" size={13} /></a>
+        <a href="/rss.xml" data-astro-reload>RSS</a>
+      </nav>
     </div>
-
-    <!-- 分割线 -->
-    <div class="footer-divider"></div>
-
-    <!-- 底部版权 -->
-    <div class="footer-bottom">
-      <p>{footerText ? footerText.replace('{year}', currentYear.toString()) : `© ${currentYear} 秋月佑空. ${t('footer.copyright')}.`}</p>
-      <p class="footer-powered"><a href="https://docs.astro.build/zh-cn/tutorial/0-introduction/" target="_blank" rel="noopener noreferrer">{t('footer.poweredBy')}</a> ⚡</p>
+    <div class="footer-note">
+      <span>{notice.replace('{year}', year)}</span>
+      <a href="/links">友情链接</a>
+      <a class="icon-btn back-top" href="#main-content" aria-label="回到顶部" title="回到顶部"><Icon name="up" /></a>
     </div>
   </div>
 </footer>
-
-
-

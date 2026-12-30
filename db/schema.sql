@@ -56,7 +56,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS posts_fts USING fts5(
   tokenize='unicode61'
 );
 
--- 文章（替代 Content Collections，所有文章数据存入 D1）
+-- 旧版文章只读迁移，当前原稿保存在 src/content
 CREATE TABLE IF NOT EXISTS posts (
   id          TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
   slug        TEXT NOT NULL UNIQUE,          -- URL 路径标识，如 "hello-world"
@@ -71,6 +71,15 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 CREATE INDEX IF NOT EXISTS idx_posts_status ON posts(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts(slug);
+
+-- 线上保存、待确认的文件差异和冲突备份
+CREATE TABLE IF NOT EXISTS content_documents (
+  layer TEXT NOT NULL,
+  path TEXT NOT NULL,
+  base TEXT NOT NULL,
+  body TEXT,
+  PRIMARY KEY(layer, path)
+);
 
 -- 站点设置（Key-Value 模式，存储动态可配置的站点参数）
 CREATE TABLE IF NOT EXISTS site_settings (

@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from './PostCard.astro';
+import PageHeading from './PageHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getAllTags, getPublishedPosts } from '@/lib/content/posts';
+import { getDB } from '@/lib/cloudflare/env';
+
+interface Props { tag?: string }
+const { tag } = Astro.props;
+const size = 12;
+const pageParam = Number(Astro.url.searchParams.get('page'));
+const page = Number.isSafeInteger(pageParam * size) && Number.isInteger(pageParam) && pageParam >= 1 ? pageParam : 1;
+const offset = (page - 1) * size;
+const db = await getDB();
+const { items, total } = await getPublishedPosts(db, size, offset, tag);
+const tags = await getAllTags(db);
+const pages = Math.max(1, Math.ceil(total / size));
+const tagPath = (value: string) => '/blog/tag/' + encodeURIComponent(value);
+const path = tag ? tagPath(tag) : '/blog';
+---
+<BaseLayout title={tag ? '#' + tag : '帖文'} description={tag ? `标签「${tag}」下的帖文` : '研究笔记、工程实践与日常随笔'}>
+  <div class="wrap page-shell">
+    <PageHeading title={tag ? '#' + tag : '帖文'} english={tag ? 'Topic' : 'Posts'}>
+      <div class="archive-summary">
+        <span>共 {total} 篇</span>
+        <a class="text-link" href="/search"><Icon name="search" size={16} />搜索帖文</a>
+      </div>
+    </PageHeading>
+    {(tags.length > 0 || tag) && (
+      <nav class="tag-filter" aria-label="按标签筛选">
+        <a href="/blog" aria-current={!tag ? 'page' : undefined}>全部</a>
+        {tags.map(value => <a href={tagPath(value)} aria-current={value === tag ? 'page' : undefined}>{value}</a>)}
+      </nav>
+    )}
+    {items.length ? (
+      <section class="post-list">
+        <h2 class="sr-only">帖文列表</h2>
+        {items.map(post => <PostCard post={post} activeTag={tag} />)}
+      </section>
+    ) : (
+      <div class="empty-note">
+        <p>{page > 1 ? '这一页没有帖文。' : tag ? '这个标签下还没有帖文。' : '还没有发布帖文。'}</p>
+        <a class="text-link" href={page > 1 ? path : tag ? '/blog' : '/#research'}>
+          {page > 1 ? '回到第一页' : tag ? '查看全部帖文' : '阅读研究选集'} <Icon name="arrow" />
+        </a>
+      </div>
+    )}
+    {pages > 1 && page <= pages && (
+      <nav class="pagination" aria-label="帖文分页">
+        {page > 1 ? <a href={path + '?page=' + (page - 1)}>← 上一页</a> : <span />}
+        <span>{page} / {pages}</span>
+        {page < pages ? <a href={path + '?page=' + (page + 1)}>下一页 →</a> : <span />}
+      </nav>
+    )}
+  </div>
+</BaseLayout>

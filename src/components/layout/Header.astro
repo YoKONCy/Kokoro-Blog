@@ -1,182 +1,114 @@
 ---
-/**
- * Header — 网站顶部导航栏
- * 毛玻璃效果 + 滚动时阴影
- */
-import { t } from '@/lib/i18n';
+import Brand from './Brand.astro';
 import ThemeToggle from '@/components/ui/ThemeToggle.svelte';
-import { loadSiteConfig } from '@/lib/settings';
-import { getDB } from '@/lib/cloudflare/env';
+import Icon from '@/components/ui/Icon.astro';
+import ProfileAvatar from '@/components/ui/ProfileAvatar.astro';
+import type { SiteConfig } from '@/lib/settings';
+import { t } from '@/lib/i18n';
 
-const db = await getDB();
-const config = await loadSiteConfig(db ?? null);
-const siteTitle = config.get('site.title');
-const logoText = config.get('site.logo_text') || siteTitle;
-
+interface Props { config: SiteConfig }
+const { config } = Astro.props;
+const logo = config.get('site.logo_text') || config.get('site.title');
 const navLinks = [
   { href: '/', label: t('nav.home') },
   { href: '/blog', label: t('nav.blog') },
-  { href: '/about', label: t('nav.about') },
   { href: '/links', label: t('nav.links') },
 ];
-
-const currentPath = Astro.url.pathname;
+const current = Astro.url.pathname;
+const active = (href: string) => (current === href || current.startsWith(href + '/')) ? 'page' : undefined;
 ---
-
-<header class="header" id="main-header" transition:persist>
-  <nav class="header-inner">
-    <!-- Logo -->
-    <a href="/" class="logo" aria-label={siteTitle}>
-      <span class="logo-icon">✦</span>
-      <span class="logo-text">{logoText}</span>
-    </a>
-
-    <!-- 导航链接 -->
-    <ul class="nav-links">
-      {navLinks.map(link => (
-        <li>
-          <a
-            href={link.href}
-            class:list={['nav-link', { active: currentPath === link.href || (link.href !== '/' && currentPath.startsWith(link.href)) }]}
-          >
-            {link.label}
-          </a>
-        </li>
-      ))}
-    </ul>
-
-    <!-- 右侧操作区 -->
-    <div class="header-actions">
-      <a href="/search" class="search-btn" aria-label={t('nav.search')}>
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
+<header class="site-header">
+  <nav class="site-bar" aria-label="主要导航">
+    <Brand label={logo} />
+    <div class="site-links">
+      {navLinks.map(({ href, label }) => <a href={href} aria-current={active(href)}>{label}</a>)}
+    </div>
+    <div class="site-tools">
+      <a class="icon-btn" href="/search" title="搜索（/）" aria-label="搜索" aria-keyshortcuts="/" aria-current={active('/search')}>
+        <Icon name="search" size={21} />
       </a>
       <ThemeToggle client:load />
-      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="6" x2="20" y2="6"></line>
-          <line x1="4" y1="18" x2="20" y2="18"></line>
-        </svg>
+      <a class="about-link" href="/about" aria-current={active('/about')}>
+        <ProfileAvatar config={config} size={30}><Icon name="profile" size={20} /></ProfileAvatar>
+        {t('nav.about')}
+      </a>
+      <button class="icon-btn menu-trigger" type="button" aria-label="打开导航" aria-haspopup="dialog" aria-controls="mobile-nav">
+        <Icon name="menu" size={21} />
       </button>
     </div>
   </nav>
+  <div id="reading-progress" aria-hidden="true"></div>
 </header>
-
-<!-- 移动端抽屉 (Mobile Drawer) — 必须在 header 外面，否则 transform 会破坏 position:fixed -->
-<div class="mobile-drawer-overlay" id="mobile-drawer-overlay"></div>
-<div class="mobile-drawer" id="mobile-drawer">
-  <div class="drawer-header">
-    <span class="logo-text">{logoText}</span>
-    <button class="drawer-close-btn" id="drawer-close-btn" aria-label="Close">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
-    </button>
+<dialog class="mobile-nav" id="mobile-nav" aria-label="导航">
+  <div class="site-bar">
+    <Brand label={logo} />
+    <form method="dialog"><button class="icon-btn" aria-label="关闭导航"><Icon name="close" size={22} /></button></form>
   </div>
-  <ul class="drawer-nav-links">
-    {navLinks.map(link => (
-      <li>
-        <a
-          href={link.href}
-          class:list={['drawer-nav-link', { active: currentPath === link.href || (link.href !== '/' && currentPath.startsWith(link.href)) }]}
-        >
-          {link.label}
-        </a>
-      </li>
+  <nav aria-label="移动端导航">
+    {navLinks.map(({ href, label }) => (
+      <a href={href} aria-current={active(href)}>{label}<Icon name="arrow" /></a>
     ))}
-  </ul>
-</div>
+  </nav>
+</dialog>
 
+<script>
+  import { navigate } from 'astro:transitions/client';
 
+  // 页面替换前统一解绑，避免在文章间切换时重复执行。
+  document.addEventListener('astro:page-load', () => {
+    const header = document.querySelector<HTMLElement>('.site-header');
+    if (!header) return;
+    const search = document.querySelector<HTMLInputElement>('.search-input');
+    if (search && !search.value) search.focus({ preventScroll: true });
+    const drawer = document.querySelector<HTMLDialogElement>('#mobile-nav')!;
+    const top = document.querySelector('.back-top')!;
+    const progress = document.querySelector<HTMLElement>('#reading-progress')!;
+    const article = document.querySelector<HTMLElement>('.post-page .post-content');
+    const controller = new AbortController();
+    const { signal } = controller;
+    let frame = 0;
 
-<script is:inline>
-  (function() {
-    // 清理旧的滚动监听器（View Transitions DOM swap 后需重新绑定）
-    if (window._headerScrollHandler) {
-      window.removeEventListener('scroll', window._headerScrollHandler);
+    header.querySelector('.menu-trigger')?.addEventListener('click', () => drawer.showModal());
+    drawer.addEventListener('click', e => {
+      if ((e.target as Element).closest('a') || (e.target === drawer && e.clientY > drawer.getBoundingClientRect().bottom)) drawer.close();
+    });
+    matchMedia('(width > 760px)').addEventListener('change', e => {
+      if (e.matches) drawer.close();
+    }, { signal });
+
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.key !== '/' || document.querySelector('dialog[open]')) return;
+      if ((e.target as Element)?.closest('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault();
+      if (search) search.select();
+      else navigate('/search');
+    }, { signal });
+
+    function update() {
+      frame = 0;
+      const y = window.scrollY;
+      header!.classList.toggle('on-paper', y > 32);
+      top.classList.toggle('is-visible', y > window.innerHeight * 0.8);
+      if (article) {
+        const height = header!.offsetHeight;
+        const box = article.getBoundingClientRect();
+        const distance = Math.max(1, box.height - window.innerHeight + height);
+        const value = Math.max(0, Math.min(1, (height - box.top) / distance));
+        progress.style.transform = `scaleX(${value})`;
+      }
     }
 
-    function initHeader() {
-      var header = document.getElementById('main-header');
-      if (!header) return;
-
-      var lastScrollY = window.scrollY;
-      var ticking = false;
-      var isHidden = false;
-      var DELTA = 5;
-
-      // 滚动监听器 — 挂在 window 上方便下次清理
-      window._headerScrollHandler = function () {
-        if (!ticking) {
-          window.requestAnimationFrame(function () {
-            var currentScrollY = window.scrollY;
-            var delta = currentScrollY - lastScrollY;
-
-            header.classList.toggle('scrolled', currentScrollY > 10);
-
-            if (delta > DELTA && currentScrollY > 80 && !isHidden) {
-              header.classList.add('is-hidden');
-              isHidden = true;
-            } else if (delta < -DELTA && isHidden) {
-              header.classList.remove('is-hidden');
-              isHidden = false;
-            }
-
-            lastScrollY = currentScrollY;
-            ticking = false;
-          });
-          ticking = true;
-        }
-      };
-
-      window.addEventListener('scroll', window._headerScrollHandler, { passive: true });
-
-      // --- 移动端抽屉逻辑 ---
-      var menuBtn = document.getElementById('mobile-menu-btn');
-      var closeBtn = document.getElementById('drawer-close-btn');
-      var overlay = document.getElementById('mobile-drawer-overlay');
-      var drawer = document.getElementById('mobile-drawer');
-
-      function openDrawer() {
-        if (overlay) overlay.classList.add('open');
-        if (drawer) drawer.classList.add('open');
-        document.body.style.overflow = 'hidden';
-      }
-
-      function closeDrawer() {
-        if (overlay) overlay.classList.remove('open');
-        if (drawer) drawer.classList.remove('open');
-        document.body.style.overflow = '';
-      }
-
-      if (menuBtn) menuBtn.addEventListener('click', openDrawer);
-      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-      if (overlay) overlay.addEventListener('click', closeDrawer);
-
-      // 点击抽屉内的导航链接后自动关闭
-      var drawerLinks = document.querySelectorAll('.drawer-nav-link');
-      drawerLinks.forEach(function(link) {
-        link.addEventListener('click', closeDrawer);
-      });
-
-      // 更新导航链接的高亮状态（因为 transition:persist 使得服务器端的 class 无法在路由切换时更新）
-      var currentPath = window.location.pathname;
-      var allLinks = document.querySelectorAll('.nav-link, .drawer-nav-link');
-      allLinks.forEach(function(link) {
-        var href = link.getAttribute('href');
-        if (!href) return;
-        if (currentPath === href || (href !== '/' && currentPath.startsWith(href))) {
-          link.classList.add('active');
-        } else {
-          link.classList.remove('active');
-        }
-      });
-    }
-
-    document.addEventListener('astro:page-load', initHeader);
-  })();
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', schedule, { passive: true, signal });
+    window.addEventListener('resize', schedule, { signal });
+    const observer = new ResizeObserver(schedule);
+    if (article) observer.observe(article);
+    update();
+    document.addEventListener('astro:before-swap', () => {
+      cancelAnimationFrame(frame);
+      controller.abort();
+      observer.disconnect();
+      drawer.close();
+    }, { once: true });
+  });
 </script>

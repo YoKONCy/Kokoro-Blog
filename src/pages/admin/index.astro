@@ -6,7 +6,8 @@
 export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
-import { getPublishedPostCount, getTotalCommentCount, getTotalViewCount, getTodayViewCount, getWeeklyViews, getTopPages } from '@/lib/cloudflare/d1';
+import { getTotalCommentCount, getTotalViewCount, getTodayViewCount, getWeeklyViews } from '@/lib/cloudflare/d1';
+import { published } from '@/lib/content/posts';
 import { getDB } from '@/lib/cloudflare/env';
 import { formatDate } from '@/lib/date';
 
@@ -21,14 +22,18 @@ let topPages: { slug: string; title: string; view_count: number }[] = [];
 
 if (db) {
   try {
-    [postCount, commentCount, totalViews, todayViews, weeklyViews, topPages] = await Promise.all([
-      getPublishedPostCount(db),
+    const articles = await published(db);
+    postCount = articles.length;
+    const titles = new Map(articles.map(post => [post.slug, post.title]));
+    [commentCount, totalViews, todayViews, weeklyViews] = await Promise.all([
       getTotalCommentCount(db),
       getTotalViewCount(db),
       getTodayViewCount(db),
       getWeeklyViews(db),
-      getTopPages(db, 5),
     ]);
+    const counts = await db.prepare('SELECT slug, view_count FROM page_views ORDER BY view_count DESC').all<{slug: string; view_count: number}>();
+    topPages = counts.results.filter(row => titles.has(row.slug)).slice(0, 5)
+      .map(row => ({ ...row, title: titles.get(row.slug)! }));
   } catch (e) {
     console.error('[admin] 加载统计数据失败:', e);
   }

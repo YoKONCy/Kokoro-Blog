@@ -29,6 +29,7 @@ const postStatusSchema = z.enum(['draft', 'published']);
 /** POST /api/admin/posts — 创建文章 */
 export const createPostSchema = z.object({
   slug: slugSchema,
+  pubDate: z.string().trim().optional(),
   title: z
     .string()
     .min(1, '标题不能为空')
@@ -46,7 +47,7 @@ export const createPostSchema = z.object({
     .or(z.string().startsWith('/', '封面图必须是有效的路径'))
     .or(z.literal(''))
     .optional()
-    .transform(s => s?.trim() || undefined),
+    .transform(s => s?.trim()),
   tags: tagsSchema,
   status: postStatusSchema.default('draft'),
 });
@@ -55,6 +56,7 @@ export type CreatePostInput = z.infer<typeof createPostSchema>;
 /** PUT /api/admin/posts — 更新文章 */
 export const updatePostSchema = z.object({
   id: z.string().min(1, '缺少文章 ID'),
+  pubDate: z.string().trim().optional(),
   slug: slugSchema.optional(),
   title: z
     .string()
@@ -74,7 +76,7 @@ export const updatePostSchema = z.object({
     .or(z.string().startsWith('/', '封面图必须是有效的路径'))
     .or(z.literal(''))
     .optional()
-    .transform(s => s?.trim() || undefined),
+    .transform(s => s?.trim()),
   tags: tagsSchema.optional(),
   status: postStatusSchema.optional(),
 });

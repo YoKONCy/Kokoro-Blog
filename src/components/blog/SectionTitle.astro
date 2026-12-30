@@ -1,0 +1,20 @@
+---
+interface Props {
+  id: string;
+  order: string;
+  title: string;
+  english: string;
+}
+const { id, order, title, english } = Astro.props;
+---
+<header class="section-heading">
+  <div class="section-heading-title">
+    <span class="folio-no" aria-hidden="true">{order}</span>
+    <div>
+      <h2 id={id}>{title}</h2>
+      <span lang="en" class="folio-sub">{english}</span>
+    </div>
+  </div>
+  <span class="folio-rule" aria-hidden="true"></span>
+  <slot />
+</header>

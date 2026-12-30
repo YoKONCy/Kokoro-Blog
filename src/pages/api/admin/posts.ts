@@ -1,129 +1,54 @@
-/**
- * 文章管理 API — /api/admin/posts
- * GET: 获取所有文章（含草稿）
- * POST: 创建新文章
- * PUT: 更新文章
- * DELETE: 删除文章
- */
+/** 帖文管理接口。草稿与已发布原稿共用文件版本保护。 */
 import type { APIRoute } from 'astro';
-import { getAllPosts, getPostById, createPost, updatePost, deletePost } from '@/lib/cloudflare/d1';
+import { validateSession } from '@/lib/cloudflare/d1';
 import { getDB } from '@/lib/cloudflare/env';
 import { createPostSchema, updatePostSchema, validateInput } from '@/lib/validation';
+import { contentOf, getState, problem, requireVersion, saveChanges } from '@/lib/content/store';
+import { EditConflict } from '@/lib/content/model';
+import { editPost } from '@/lib/content/posts';
 
 export const prerender = false;
+const reply = (data: unknown, status = 200) => Response.json(data, {
+  status, headers: { 'Cache-Control': 'private, no-store' },
+});
 
-/** 简单鉴权：检查 session cookie */
-async function checkAuth(request: Request): Promise<boolean> {
-  const cookieHeader = request.headers.get('cookie');
-  if (!cookieHeader) return false;
-  const match = cookieHeader.match(/(?:^|;\s*)session=([^;]*)/);
-  if (!match) return false;
-
-  const { validateSession } = await import('@/lib/cloudflare/d1');
+const handle: APIRoute = async ({ request, cookies, url }) => {
   const db = await getDB();
-  if (!db) return false;
-  return validateSession(db, decodeURIComponent(match[1]));
-}
-
-export const GET: APIRoute = async ({ request }) => {
-  if (!(await checkAuth(request))) {
-    return Response.json({ success: false, error: '未授权' }, { status: 401 });
+  const token = cookies.get('session')?.value;
+  if (!db || !token || !(await validateSession(db, token))) {
+    return reply({ success: false, error: '请先登录' }, 401);
   }
   try {
-    const db = await getDB();
-    if (!db) return Response.json({ success: false, error: 'D1 不可用' }, { status: 503 });
-    const posts = await getAllPosts(db);
-    return Response.json({ success: true, data: posts });
-  } catch (e) {
-    return Response.json({ success: false, error: '服务器错误' }, { status: 500 });
-  }
-};
-
-export const POST: APIRoute = async ({ request }) => {
-  if (!(await checkAuth(request))) {
-    return Response.json({ success: false, error: '未授权' }, { status: 401 });
-  }
-  try {
-    const db = await getDB();
-    if (!db) return Response.json({ success: false, error: 'D1 不可用' }, { status: 503 });
-
+    const state = await getState(db);
+    const { posts } = contentOf(state);
+    if (request.method === 'GET') {
+      return reply({ success: true, version: state.version, data: posts.map(({ content, path, ...post }) => post) });
+    }
+    const expected = request.headers.get('X-Content-Version');
+    requireVersion(state, expected);
+    if (request.method === 'DELETE') {
+      const article = posts.find(post => post.id === url.searchParams.get('id'));
+      if (!article) return reply({ success: false, error: '帖文不存在' }, 404);
+      const version = await saveChanges(db, state, expected, { [article.path]: null });
+      return reply({ success: true, data: { version, message: '删除成功' } });
+    }
     const body = await request.json();
-    const data = validateInput(createPostSchema, body);
+    const data = request.method === 'POST' ? validateInput(createPostSchema, body) : validateInput(updatePostSchema, body);
     if (data instanceof Response) return data;
-
-    const id = await createPost(db, {
-      slug: data.slug,
-      title: data.title,
-      description: data.description,
-      content: data.content,
-      heroImage: data.heroImage,
-      tags: data.tags,
-      status: data.status,
-    });
-
-    return Response.json({ success: true, data: { id } }, { status: 201 });
-  } catch (e: any) {
-    if (e?.message?.includes('UNIQUE constraint')) {
-      return Response.json({ success: false, error: '该 Slug 已存在' }, { status: 409 });
+    const old = 'id' in data ? posts.find(post => post.id === data.id) : undefined;
+    if ('id' in data && !old) return reply({ success: false, error: '帖文不存在' }, 404);
+    if (data.slug && posts.some(p => p.slug === data.slug && p.id !== old?.id)) {
+      return reply({ success: false, error: '该路径已有帖文或草稿' }, 409);
     }
-    return Response.json({ success: false, error: '服务器错误' }, { status: 500 });
+    const { changes, id } = editPost(state.live, data, old);
+    const version = await saveChanges(db, state, expected, changes);
+    return reply({ success: true, data: { id, version, message: '已保存' } }, old ? 200 : 201);
+  } catch (error) {
+    return reply({ success: false, error: problem(error) }, error instanceof EditConflict ? 409 : 400);
   }
 };
 
-export const PUT: APIRoute = async ({ request }) => {
-  if (!(await checkAuth(request))) {
-    return Response.json({ success: false, error: '未授权' }, { status: 401 });
-  }
-  try {
-    const db = await getDB();
-    if (!db) return Response.json({ success: false, error: 'D1 不可用' }, { status: 503 });
-
-    const body = await request.json();
-    const data = validateInput(updatePostSchema, body);
-    if (data instanceof Response) return data;
-
-    const existing = await getPostById(db, data.id);
-    if (!existing) {
-      return Response.json({ success: false, error: '文章不存在' }, { status: 404 });
-    }
-
-    await updatePost(db, data.id, {
-      slug: data.slug,
-      title: data.title,
-      description: data.description,
-      content: data.content,
-      heroImage: data.heroImage,
-      tags: data.tags,
-      status: data.status,
-    });
-
-    return Response.json({ success: true, data: { message: '更新成功' } });
-  } catch (e: any) {
-    if (e?.message?.includes('UNIQUE constraint')) {
-      return Response.json({ success: false, error: '该 Slug 已存在' }, { status: 409 });
-    }
-    return Response.json({ success: false, error: '服务器错误' }, { status: 500 });
-  }
-};
-
-export const DELETE: APIRoute = async ({ request }) => {
-  if (!(await checkAuth(request))) {
-    return Response.json({ success: false, error: '未授权' }, { status: 401 });
-  }
-  try {
-    const db = await getDB();
-    if (!db) return Response.json({ success: false, error: 'D1 不可用' }, { status: 503 });
-
-    const url = new URL(request.url);
-    const id = url.searchParams.get('id');
-    if (!id) {
-      return Response.json({ success: false, error: '缺少文章 ID' }, { status: 400 });
-    }
-
-    await deletePost(db, id);
-    return Response.json({ success: true, data: { message: '删除成功' } });
-  } catch (e) {
-    return Response.json({ success: false, error: '服务器错误' }, { status: 500 });
-  }
-};
-
+export const GET = handle;
+export const POST = handle;
+export const PUT = handle;
+export const DELETE = handle;

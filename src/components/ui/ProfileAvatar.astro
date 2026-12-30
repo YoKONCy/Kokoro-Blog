@@ -1,0 +1,26 @@
+---
+import portrait from '@/assets/avatar.webp';
+import { normalizeAvatarUrl, type SiteConfig } from '@/lib/settings';
+
+interface Props {
+  config: SiteConfig;
+  size: number;
+  alt?: string;
+}
+const { config, size, alt = '' } = Astro.props;
+const custom = normalizeAvatarUrl(config.get('about.avatar'));
+const visible = config.get('about.show_avatar') !== '0';
+---
+{visible ? (
+  <img
+    class="profile-avatar"
+    src={custom || portrait.src}
+    width={size}
+    height={size}
+    alt={alt}
+    decoding="async"
+    referrerpolicy="no-referrer"
+    data-fallback={custom ? portrait.src : undefined}
+    onerror={custom ? 'this.onerror = null; this.src = this.dataset.fallback' : undefined}
+  />
+) : <slot />}

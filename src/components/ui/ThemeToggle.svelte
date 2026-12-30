@@ -1,41 +1,57 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  let theme = $state<'light' | 'dark'>('light');
+  let dark = $state(false);
+
+  function apply(value: boolean) {
+    dark = value;
+    document.documentElement.classList.toggle('dark', dark);
+  }
 
   onMount(() => {
-    // 从 DOM 实际状态同步（BaseHead 的 is:inline 脚本已经处理好了 .dark 类）
-    theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    dark = document.documentElement.classList.contains('dark');
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => {
+      let saved;
+      try { saved = localStorage.getItem('theme'); } catch { return; }
+      apply(saved === 'dark' || (saved !== 'light' && system.matches));
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === 'theme' || event.key === null) sync();
+    };
+    system.addEventListener('change', sync);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      system.removeEventListener('change', sync);
+      window.removeEventListener('storage', onStorage);
+    };
   });
 
   function toggle() {
-    theme = theme === 'light' ? 'dark' : 'light';
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem('theme', theme);
+    apply(!dark);
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {
+      // 禁用存储时仅切换当前页面。
+    }
   }
 </script>
 
 <button
   onclick={toggle}
-  class="flex items-center justify-center w-10 h-10 border-none rounded-full cursor-pointer transition-all duration-300 hover:scale-110 hover:rotate-15"
-  style="background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--shadow-sm);"
-  aria-label={theme === 'light' ? '切换到深色模式' : '切换到浅色模式'}
+  class="theme-switch"
+  type="button"
+  role="switch"
+  aria-checked={dark}
+  aria-label="深色模式"
+  title={dark ? '切换到浅色模式' : '切换到深色模式'}
 >
-  {#if theme === 'light'}
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="5"></circle>
-      <line x1="12" y1="1" x2="12" y2="3"></line>
-      <line x1="12" y1="21" x2="12" y2="23"></line>
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-      <line x1="1" y1="12" x2="3" y2="12"></line>
-      <line x1="21" y1="12" x2="23" y2="12"></line>
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-    </svg>
-  {:else}
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-    </svg>
-  {/if}
+  <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.3" />
+    <path d="M12 2v2.5m0 15V22M2 12h2.5m15 0H22M4.9 4.9l1.8 1.8m10.6 10.6 1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
+  </svg>
+  <svg class="moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20.7 14.2A9 9 0 1 1 9.8 3.3a8.5 8.5 0 0 0 10.9 10.9Z" />
+    <path fill="currentColor" stroke="none" d="M17 2q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z" />
+  </svg>
 </button>

@@ -1,0 +1,96 @@
+---
+export const prerender = false;
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { getDB } from '@/lib/cloudflare/env';
+import { editForm, field } from '@/lib/content/admin';
+import { pretty, type Home } from '@/lib/content/model';
+
+const sourceMode = Astro.url.searchParams.get('source') === '1';
+const labels: Record<string, string> = {
+  name: '英文签名', github: 'GitHub', organization: '组织仓库', role: '身份',
+  organizationName: '组织名称', institute: '官方网站', society: '学术主页', scholar: 'Semantic Scholar',
+  orcid: 'ORCID', src: '图片地址', alt: '图片说明', title: '标题', topic: '方向',
+  keywords: '搜索关键词', tools: '技术栈（用逗号分隔）', description: '简介', url: '详情链接',
+  guide: '文档链接', guideTitle: '文档链接文字', key: '项目图标', subtitle: '副标题',
+  project: '项目名', text: '说明', paper: '论文原名', id: 'arXiv 编号', figure: '研究图版',
+};
+const choices: Record<string, Record<string, string>> = {
+  key: { trivium: '存储层', infos: 'Pero 线稿' },
+  figure: { disk: '双曲圆盘', steps: '量化阶梯', layers: '分层结构' },
+};
+
+function sections(home: Home) {
+  return [
+    { id: 'profile', title: '个人资料与链接', data: home.profile },
+    { id: 'scenes.light', title: '浅色封面', data: home.scenes.light },
+    { id: 'scenes.dark', title: '深色封面', data: home.scenes.dark },
+    ...home.projects.map((data, i) => ({ id: 'projects.' + i, title: '作品 · ' + data.title, data })),
+    { id: 'story', title: '项目协作说明', data: home.story },
+    ...home.story.steps.map((data, i) => ({ id: 'steps.' + i, title: '步骤 ' + (i + 1) + ' · ' + data.title, data })),
+    ...home.studies.map((data, i) => ({ id: 'studies.' + i, title: '研究 · ' + data.title, data })),
+  ];
+}
+
+const db = await getDB();
+const { home, version, submitted, message, messageType } = await editForm(db, Astro.request, (form, content) => {
+  if (sourceMode) return { 'home.json': field(form, 'source').trim() + '\n' };
+  const next = structuredClone(content.home);
+  for (const group of sections(next)) {
+    for (const key of Object.keys(group.data)) {
+      if (key === 'steps') continue;
+      const value = field(form, group.id + '.' + key).trim();
+      Object.assign(group.data, { [key]: key === 'tools' ? value.split(/[,，]/).map(s => s.trim()).filter(Boolean) : value });
+    }
+  }
+  return { 'home.json': pretty(next) };
+});
+---
+<AdminLayout title="首页内容">
+  <div class="admin-page">
+    <div class="admin-page-header">
+      <h1 class="admin-page-title">首页内容</h1>
+      <a href={sourceMode ? '/admin/home' : '/admin/home?source=1'} class="admin-btn admin-btn-sm admin-btn-ghost">
+        {sourceMode ? '返回表单' : '编辑 JSON 原稿'}
+      </a>
+    </div>
+    {message && <div class={`admin-toast admin-toast-${messageType}`} role="status">{message}</div>}
+    <form method="post">
+      <input type="hidden" name="version" value={version} />
+      <p class="admin-content-hint">对应 <code>src/content/home.json</code>。增删条目或调整顺序可编辑 JSON 原稿。中文署名和简介请到 <a href="/admin/settings">站点设置</a> 修改。</p>
+      {sourceMode ? (
+        <div class="admin-settings-panel">
+          <label for="home-json" class="admin-form-label">首页 JSON 原稿</label>
+          <textarea id="home-json" name="source" class="admin-form-textarea admin-source" rows="28" spellcheck="false">{submitted ? field(submitted, 'source') : pretty(home)}</textarea>
+        </div>
+      ) : sections(home).map((group, index) => (
+        <details class="admin-settings-panel admin-content-group" open={index === 0 || !!submitted}>
+          <summary>{group.title}</summary>
+          <div class="admin-form-row">
+            {Object.entries(group.data).filter(([key]) => key !== 'steps').map(([key, item]) => {
+              const name = group.id + '.' + key;
+              const value = submitted ? field(submitted, name) : Array.isArray(item) ? item.join(', ') : String(item);
+              const long = ['description', 'text', 'paper', 'alt'].includes(key);
+              return (
+                <div class:list={['admin-form-group', { 'admin-content-wide': long }]}>
+                  <label class="admin-form-label" for={name}>{labels[key] || key}</label>
+                  {choices[key] ? (
+                    <select class="admin-form-input" name={name} id={name}>
+                      {Object.entries(choices[key]).map(([v, label]) => <option value={v} selected={value === v}>{label}</option>)}
+                    </select>
+                  ) : long ? (
+                    <textarea class="admin-form-textarea" name={name} id={name} rows="3">{value}</textarea>
+                  ) : (
+                    <input class="admin-form-input" name={name} id={name} type="text" value={value} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      ))}
+      <div class="admin-settings-actions">
+        <button class="admin-btn admin-btn-primary" type="submit">保存首页内容</button>
+      </div>
+    </form>
+  </div>
+</AdminLayout>

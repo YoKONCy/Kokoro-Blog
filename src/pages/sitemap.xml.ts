@@ -5,7 +5,7 @@
  * 包含：首页、关于页、博客列表页、所有已发布文章、所有标签页。
  */
 import type { APIRoute } from 'astro';
-import { getPublishedPosts, getAllTags, parseTags } from '@/lib/cloudflare/d1';
+import { getPublishedPosts, getAllTags } from '@/lib/content/posts';
 import { getDB } from '@/lib/cloudflare/env';
 
 export const prerender = false;
@@ -29,9 +29,6 @@ interface SitemapEntry {
 export const GET: APIRoute = async ({ request }) => {
   try {
     const db = await getDB();
-    if (!db) {
-      return new Response('D1 不可用', { status: 503 });
-    }
 
     // 从请求 URL 推断站点根地址
     const url = new URL(request.url);
@@ -48,6 +45,7 @@ export const GET: APIRoute = async ({ request }) => {
       { loc: siteUrl, changefreq: 'daily', priority: '1.0' },
       { loc: `${siteUrl}/blog`, changefreq: 'daily', priority: '0.9' },
       { loc: `${siteUrl}/about`, changefreq: 'monthly', priority: '0.6' },
+      { loc: `${siteUrl}/links`, changefreq: 'monthly', priority: '0.5' },
       { loc: `${siteUrl}/search`, changefreq: 'weekly', priority: '0.5' },
     );
 

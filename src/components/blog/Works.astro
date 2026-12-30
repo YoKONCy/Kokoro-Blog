@@ -1,0 +1,62 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import SectionTitle from './SectionTitle.astro';
+import PeroEmblem from '@/assets/pero.svg';
+import type { Home } from '@/lib/content/model';
+interface Props { home: Home }
+const { profile, projects, story } = Astro.props.home;
+---
+<section id="projects" class="home-section" aria-labelledby="works-title">
+  <SectionTitle id="works-title" order="01" title="工程与创作" english="Selected Works">
+    <a class="text-link" href={profile.organization} target="_blank" rel="noopener noreferrer">{profile.organizationName} <Icon name="external" size={16} /></a>
+  </SectionTitle>
+  <div class="works-spread">
+    {projects.map(project => (
+      <article class:list={['work', project.key]}>
+        <div class="work-mast">
+          <div>
+            <p class="work-topic">{project.topic}</p>
+            <h3><a href={project.url} target="_blank" rel="noopener noreferrer">{project.title}</a></h3>
+          </div>
+          {project.key === 'trivium' ? (
+            <svg class="work-emblem" viewBox="0 0 128 94" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M7 30v35m57-59v82m57-58v35" opacity=".55" stroke-dasharray="2 4"/>
+              {[0, 1, 2].map(layer => (
+                <g transform={`translate(0 ${17*layer})`}>
+                  <path d="m7 30 57-24 57 24-57 24Z" fill="var(--sheet)" fill-opacity=".75"/>
+                  <path d="m7 30 57 24 57-24M35.5 18l57 24m0-24-57 24" opacity=".75"/>
+                </g>
+              ))}
+              <path d="M64 20v68" stroke="var(--gold)" stroke-dasharray="2 3"/>
+              {[20,37,54,71,88].map(y => <circle cx="64" cy={y} r="2.5" fill="var(--gold)" stroke="none"/>)}
+            </svg>
+          ) : (
+            <PeroEmblem class="work-mascot" role="img" aria-label="探出头的 Pero" />
+          )}
+        </div>
+        <p class="work-desc">{project.description}</p>
+        <ul class="tool-chain" aria-label="主要技术">
+          {project.tools.map(tool => <li>{tool}</li>)}
+        </ul>
+        <div class="work-links">
+          <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title + ' 源码'}>源代码 <Icon name="external" size={15} /></a>
+          <a href={project.guide} target="_blank" rel="noopener noreferrer" aria-label={project.title + ' ' + project.guideTitle}>
+            {project.guideTitle} <Icon name="external" size={15} />
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+  {story.steps.length > 0 && <details class="memory-story">
+    <summary><span>{story.title}</span><span>{story.subtitle}</span><i class="fold-mark" aria-hidden="true"></i></summary>
+    <ol>
+      {story.steps.map(step => (
+        <li>
+          <span>{step.project}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  </details>}
+</section>

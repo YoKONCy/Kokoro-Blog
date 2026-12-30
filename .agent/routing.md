@@ -50,4 +50,4 @@ const db = await getDB();
 const post = await getPublishedPostBySlug(db, slug);
 ```
 
-> **注意**：已从 Content Collections 迁移到 D1，不再使用 `getStaticPaths()` 和 `getCollection()`。
+> 帖文按 `src/content/blog/` 下的文件路径匹配。后台与同步使用 `src/lib/content/`，原有 D1 文章表仅供旧内容迁移。

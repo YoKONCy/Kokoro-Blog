@@ -8,6 +8,12 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "content:check": "node --experimental-strip-types scripts/content.mjs check",
+    "content:sync": "node --experimental-strip-types scripts/content.mjs sync",
+    "content:pull": "node --experimental-strip-types scripts/content.mjs pull",
+    "content:legacy": "node --experimental-strip-types scripts/content.mjs legacy",
+    "content:test": "node --experimental-strip-types --test tests/content.test.mjs",
+    "prebuild": "npm run content:check",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -17,6 +23,9 @@
     "@astrojs/cloudflare": "^13.2.0",
     "@astrojs/mdx": "^5.0.4",
     "@astrojs/svelte": "^8.0.5",
+    "@fontsource-variable/newsreader": "^6.0.3",
+    "@fontsource-variable/noto-serif-sc": "^6.0.1",
+    "@fontsource/allura": "^6.0.2",
     "@tailwindcss/vite": "^4.2.4",
     "astro": "^6.1.9",
     "jieba-wasm": "^2.4.0",
@@ -33,7 +42,9 @@
     "typescript": "^5.9.3",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.1.0",
-    "wrangler": "^4.84.1"
+    "wrangler": "^4.84.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "overrides": {
     "vite": "^7"
