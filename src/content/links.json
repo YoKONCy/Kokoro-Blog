@@ -1,34 +1,10 @@
 [
   {
-    "id": "5038311b-ffff-437e-9c72-792b65c6b4c9",
-    "name": "TriviumDB官网",
-    "url": "https://triviumdb.com/",
-    "avatar": null,
-    "description": "SOTA级嵌入式数据库！",
-    "sort_order": 0
-  },
-  {
     "id": "0c3264ff-d5aa-43e0-931d-994d89e7acf9",
     "name": "车万云",
     "url": "https://cloud.touhou.best/",
     "avatar": null,
     "description": "车车人的资源宝库！",
-    "sort_order": 0
-  },
-  {
-    "id": "bccce07f-f813-48cf-8acc-99b1d8b7506d",
-    "name": "东方异界食堂",
-    "url": "https://touhouisk.cn/",
-    "avatar": null,
-    "description": "超好玩的AI角色扮演！",
-    "sort_order": 0
-  },
-  {
-    "id": "c728c939-5b09-4e68-8f40-08c2d50d0c76",
-    "name": "Perofamily Wiki",
-    "url": "https://www.perofamily.top/",
-    "avatar": null,
-    "description": "是Pero酱！",
     "sort_order": 0
   }
 ]
