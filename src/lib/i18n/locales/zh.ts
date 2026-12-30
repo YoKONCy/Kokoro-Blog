@@ -13,6 +13,11 @@ export default {
   'nav.links': '友链',
   'nav.search': '搜索',
 
+  // 关于页
+  'about.language': '关于页语言',
+  'about.profiles': '个人主页',
+  'about.society': '星芒研究社',
+
   // 博客
   'blog.readMore': '阅读全文',
   'blog.readingTime': '分钟阅读',
@@ -58,6 +63,7 @@ export default {
   'admin.delete': '删除',
 
   // 通用
+  'common.skip': '跳到正文',
   'common.loading': '加载中...',
   'common.error': '出错了',
   'common.retry': '重试',

@@ -8,7 +8,7 @@
 - `src/content/home.json` 集中管理个人链接、项目与研究。首页和搜索共享这些数据。项目为 Astrmira 的 TriviumDB 与 infOS。标题和源码链接指向仓库，文档单独提供入口。
 - `src/assets/pero.svg` 参照 [Astrmira/infOS 官网的探头形象](https://github.com/Astrmira/infOS/blob/main/packages/site/public/art/pero-peek.webp) 绘制 SVG 线稿。两侧作品图形共用主题色与描线方式。
 - 研究条目标注预印本和 arXiv 编号。`ResearchFigure.astro` 的图形只解释概念，不代表实验结果。
-- `src/content/site.json` 提供站点文案，`about.md` 控制个人简介和头像。页头右侧和关于页共用 `ProfileAvatar.astro`，默认照片是 `src/assets/avatar.webp`。
+- `src/content/site.json` 提供站点文案。`about.md` 和 `about.en.md` 保存中英文简介。页头和两种语言的关于页共用 `ProfileAvatar.astro`，头像配置位于 `about.md`，默认照片是 `src/assets/avatar.webp`。
 - `src/components/blog/PostArchive.astro` 共用帖文和标签分页，列表标题使用「帖文 / Posts」，首页使用「近期帖文 / Recent Posts」。摘要不参与估算阅读时长。
 
 ## 字体与配色

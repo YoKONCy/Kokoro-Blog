@@ -5,14 +5,16 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { getPlatformProxy } from 'wrangler';
-import { applyChanges, assertPath, canonicalText, EditConflict, markdown, normalizeAvatarUrl, parseFiles, parsePost, revision } from '../src/lib/content/model.ts';
+import { applyChanges, assertPath, canonicalText, EditConflict, markdown, normalizeAvatarUrl, parseFiles, parsePost, revision, roots } from '../src/lib/content/model.ts';
+import { editAbout } from '../src/lib/content/about.ts';
+import { aboutPaths, getLocale } from '../src/lib/i18n/index.ts';
 import { commitDisk, readDisk } from '../src/lib/content/disk.ts';
 import { legacyArchive, materialize, readCloud, writeCloud } from '../src/lib/content/cloud.ts';
 import { hashes, planSync, reviewChanges, snapshot, stageChanges, syncVersion } from '../src/lib/content/sync.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fromProject = await readDisk(root);
-const base = Object.fromEntries(['home.json','site.json','about.md','links.json'].map(k => [k, fromProject[k]]));
+const base = Object.fromEntries(roots.map(k => [k, fromProject[k]]));
 const post = '---\ntitle: 初稿\npubDate: 2026-10-12\ntags: [笔记]\ncategory: 研究 # 请保留\n---\n\n正文\n\n---\n\n第二段\n';
 
 async function workspace(t) {
@@ -38,6 +40,44 @@ test('Markdown 保留正文、未知字段与注释，草稿不因缺少标志�
   assert.equal(canonicalText('\uFEFF' + post.replaceAll('\n','\r\n')), post);
   assert.throws(() => parseFiles({ ...base, 'drafts/x.md': post, 'blog/x.md': post }), /重复/);
   assert.throws(() => parsePost('blog/a.md', post.replace('2026-10-12', '2026-02-31')), /日期/);
+});
+
+test('关于页的语言参数仅影响本次请求，未知语言回退到中文', () => {
+  const resolveLanguage = path => getLocale(new URL(path, 'https://example.org'));
+  assert.equal(resolveLanguage(aboutPaths.en), 'en');
+  assert.equal(resolveLanguage(aboutPaths.zh), 'zh');
+  assert.equal(resolveLanguage('/about/?lang=en'), 'en');
+  assert.equal(resolveLanguage('/about?lang=fr'), 'zh');
+  assert.equal(resolveLanguage('/blog?lang=en'), 'zh');
+});
+
+test('中英文原稿独立保存和合并，译稿不计入帖文', () => {
+  const { about, aboutEn, posts } = parseFiles(base);
+  assert.equal(posts.length, 0);
+  const form = new FormData();
+  form.set('setting.about.title', about.title);
+  form.set('setting.about.avatar', about.avatar);
+  if (about.showAvatar) form.set('setting.about.show_avatar', 'on');
+  form.set('setting.about.content', about.content.replaceAll('\n', '\r\n'));
+  for (const [key, value] of Object.entries(aboutEn)) form.set('setting.about.en.' + key, value);
+  assert.deepEqual(editAbout(form, parseFiles(base), base), {});
+  form.set('setting.about.en.content', 'A new paragraph.\r\n');
+  form.set('setting.about.en.society', '');
+  const changes = editAbout(form, parseFiles(base), base);
+  assert.deepEqual(Object.keys(changes), ['about.en.md']);
+  const local = applyChanges(base, changes);
+  const remote = { ...base, 'about.md': base['about.md'] + '\n中文补充' };
+  const plan = planSync(local, remote, hashes(base), false);
+  assert.deepEqual(plan.conflicts, []);
+  assert.deepEqual(plan.outgoing, changes);
+  const merged = parseFiles(applyChanges(local, plan.incoming));
+  assert.equal(merged.aboutEn.content, 'A new paragraph.\n');
+  assert.equal(merged.aboutEn.society, undefined);
+  assert.equal(merged.about.content, about.content + '\n中文补充');
+  assert.equal(merged.about.avatar, about.avatar);
+  assert.throws(() => assertPath('about.fr.md'));
+  form.set('setting.about.en.institute', 'javascript:void(0)');
+  assert.throws(() => parseFiles(applyChanges(base, editAbout(form, parseFiles(base), base))), /about\.en\.md/);
 });
 
 test('同步只接受规定的内容目录与站点字段', () => {

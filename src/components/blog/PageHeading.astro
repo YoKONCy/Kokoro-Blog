@@ -1,11 +1,13 @@
 ---
-interface Props { title: string; english: string }
-const { title, english } = Astro.props;
+import type { Locale } from '@/lib/i18n';
+interface Props { title: string; english: string; locale?: Locale }
+const { title, english, locale = 'zh' } = Astro.props;
+const englishFirst = locale === 'en';
 ---
 <header class="page-heading">
   <div class="page-heading-title">
-    <h1>{title}</h1>
-    <span class="page-english" lang="en">{english}</span>
+    <h1>{englishFirst ? english : title}</h1>
+    <span class="page-english" lang={englishFirst ? 'zh-CN' : 'en'}>{englishFirst ? title : english}</span>
   </div>
   <span class="folio-rule" aria-hidden="true"></span>
   <slot />

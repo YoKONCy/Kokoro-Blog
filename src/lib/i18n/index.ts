@@ -1,25 +1,23 @@
-/**
- * i18n 国际化入口
- * 当前仅支持中文，架构预留多语言扩展
- */
-import zh from './locales/zh';
-import type { TranslationKey, Locale } from './types';
+import zh from './locales/zh.ts';
+import en from './locales/en.ts';
+import type { TranslationKey, Locale, Messages } from './types';
 
-const currentLocale: Locale = 'zh';
-const messages = { zh } as const;
+const messages: Record<Locale, Partial<Messages>> = { zh, en };
+export const languages = {
+  zh: { label: '中文', lang: 'zh-CN', og: 'zh_CN' },
+  en: { label: 'English', lang: 'en', og: 'en_US' },
+} as const satisfies Record<Locale, { label: string; lang: string; og: string }>;
+export const aboutPaths = { zh: '/about', en: '/about?lang=en' } as const satisfies Record<Locale, string>;
+export const locales = Object.keys(languages) as Locale[];
 
-/**
- * 获取翻译文本
- */
-export function t(key: TranslationKey): string {
-  return messages[currentLocale][key];
+/** 每次按请求选择，避免 Worker 在不同访客之间共享语言状态。 */
+export function getLocale(url?: URL): Locale {
+  if (url?.pathname.replace(/\/$/, '') !== aboutPaths.zh) return 'zh';
+  return url.searchParams.get('lang') === 'en' ? 'en' : 'zh';
 }
 
-/**
- * 获取当前语言
- */
-export function getLocale(): Locale {
-  return currentLocale;
+export function t(key: TranslationKey, locale: Locale = 'zh'): string {
+  return messages[locale][key] ?? zh[key];
 }
 
 export type { TranslationKey, Locale };

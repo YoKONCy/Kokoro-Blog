@@ -29,13 +29,13 @@
 - **📝 管理后台** — 管理帖文、评论、站点、友链、关于页及首页内容，支持双向同步和确认发布
 - **🔍 站内搜索** — 按 `/` 搜索精选研究、项目和已发布的帖文
 - **💬 评论系统** — 原生评论模块，支持嵌套回复、IP 限流、审核管理
-- **🌐 i18n 就绪** — 内置中文语言包，可扩展多语言
+- **🌐 双语简介** — [中文](https://youkong.life/about) 与 [English](https://youkong.life/about?lang=en) 可分别编辑和分享
 - **🚀 一键初始化** — 部署后首次访问自动引导 `/setup` 向导，零命令行建表
 - **📱 响应式** — 从移动端到 4K 桌面端完美适配
 
 ## 主页内容与素材
 
-- 从 [内容编辑与同步指南](src/content/README.md) 开始。`src/content/blog/` 存放帖文，`src/content/about.md` 管理关于页和头像，站点与友链使用 `site.json` 和 `links.json`。
+- 从 [内容编辑与同步指南](src/content/README.md) 开始。`src/content/blog/` 存放帖文，`about.md` 和 `about.en.md` 分别维护中文和英文简介，站点与友链使用 `site.json` 和 `links.json`。
 - 在 `src/content/home.json` 维护项目、预印本和作者链接。搜索与首页共用这份数据。
 - `home.json` 中的 `scenes` 记录晨景和夜景的资源地址与替代文本。默认跟随系统配色，手动选择会写入浏览器的 `theme` 偏好。
 - `src/assets/pero.svg` 是参照 [Astrmira/infOS 官网素材](https://github.com/Astrmira/infOS/blob/main/packages/site/public/art/pero-peek.webp) 绘制的 Pero 线稿，角色与原画归原作者所有。

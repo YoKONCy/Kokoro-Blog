@@ -1,12 +1,13 @@
 /**
  * Sitemap XML — /sitemap.xml
  *
- * 从 D1 动态生成 Sitemap，帮助搜索引擎发现和索引所有页面。
+ * 从公开原稿动态生成 Sitemap，帮助搜索引擎发现和索引所有页面。
  * 包含：首页、关于页、博客列表页、所有已发布文章、所有标签页。
  */
 import type { APIRoute } from 'astro';
 import { getPublishedPosts, getAllTags } from '@/lib/content/posts';
 import { getDB } from '@/lib/cloudflare/env';
+import { aboutPaths } from '@/lib/i18n';
 
 export const prerender = false;
 
@@ -44,7 +45,7 @@ export const GET: APIRoute = async ({ request }) => {
     entries.push(
       { loc: siteUrl, changefreq: 'daily', priority: '1.0' },
       { loc: `${siteUrl}/blog`, changefreq: 'daily', priority: '0.9' },
-      { loc: `${siteUrl}/about`, changefreq: 'monthly', priority: '0.6' },
+      ...Object.values(aboutPaths).map(path => ({ loc: siteUrl + path, changefreq: 'monthly', priority: '0.6' })),
       { loc: `${siteUrl}/links`, changefreq: 'monthly', priority: '0.5' },
       { loc: `${siteUrl}/search`, changefreq: 'weekly', priority: '0.5' },
     );

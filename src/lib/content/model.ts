@@ -6,7 +6,7 @@ import type { Post, Link } from '../cloudflare/d1.ts';
 /** 同步边界仅包含站长编辑的文档。文件名一律相对于 src/content。 */
 export type Files = Record<string, string>;
 export type Changes = Record<string, string | null>;
-export const roots = ['site.json', 'about.md', 'home.json', 'links.json'] as const;
+export const roots = ['site.json', 'about.md', 'about.en.md', 'home.json', 'links.json'] as const;
 export class EditConflict extends Error {}
 
 export function digest(text: string) {
@@ -106,6 +106,10 @@ const linkSchema = z.strictObject({
 const aboutSchema = z.object({
   title: text, avatar: asset.default(''), showAvatar: z.boolean().default(true),
 });
+const englishAboutSchema = z.object({
+  title: text, role: text, description: text.max(500),
+  institute: url.optional(), society: url.optional(),
+});
 const date = z.string().refine(value => {
   if (!/^\d{4}-\d{2}-\d{2}(?:[T ].+)?$/.test(value) || !Number.isFinite(Date.parse(value))) return false;
   const day = value.slice(0, 10);
@@ -153,6 +157,11 @@ export function parseAbout(raw: string) {
   return { ...aboutSchema.parse(attributes), content: body };
 }
 
+function parseEnglishAbout(raw: string) {
+  const { attributes, body } = splitMarkdown(raw);
+  return { ...englishAboutSchema.parse(attributes), content: body };
+}
+
 export function parsePost(path: string, raw: string): Article {
   assertPath(path);
   const { attributes, body } = splitMarkdown(raw);
@@ -193,13 +202,14 @@ export function parseFiles(files: Files) {
   const site = checked('site.json', () => siteSchema.parse(JSON.parse(files['site.json'])));
   const home = checked('home.json', () => homeSchema.parse(JSON.parse(files['home.json'])));
   const about = checked('about.md', () => parseAbout(files['about.md']));
+  const aboutEn = checked('about.en.md', () => parseEnglishAbout(files['about.en.md']));
   const links = checked('links.json', () => parseLinks(files['links.json']));
   const posts: Article[] = [];
   const slugs = new Set<string>();
   const ids = new Set<string>();
   for (const [path, source] of Object.entries(files)) {
     assertPath(path);
-    if (!path.endsWith('.md') || path === 'about.md') continue;
+    if (!path.startsWith('blog/') && !path.startsWith('drafts/')) continue;
     const post = checked(path, () => parsePost(path, source));
     if (ids.has(post.id) || slugs.has(post.slug)) throw new Error('文章路径或标识重复 ' + path);
     ids.add(post.id);
@@ -207,6 +217,6 @@ export function parseFiles(files: Files) {
     posts.push(post);
   }
   posts.sort((a, b) => b.created_at.localeCompare(a.created_at) || a.slug.localeCompare(b.slug));
-  return { site, about, home, links, posts };
+  return { site, about, aboutEn, home, links, posts };
 }
 export type Library = ReturnType<typeof parseFiles>;

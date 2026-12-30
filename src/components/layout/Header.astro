@@ -17,7 +17,7 @@ const navLinks = [
 const current = Astro.url.pathname;
 const active = (href: string) => (current === href || current.startsWith(href + '/')) ? 'page' : undefined;
 ---
-<header class="site-header">
+<header class="site-header" lang="zh-CN">
   <nav class="site-bar" aria-label="主要导航">
     <Brand label={logo} />
     <div class="site-links">
@@ -39,7 +39,7 @@ const active = (href: string) => (current === href || current.startsWith(href + 
   </nav>
   <div id="reading-progress" aria-hidden="true"></div>
 </header>
-<dialog class="mobile-nav" id="mobile-nav" aria-label="导航">
+<dialog class="mobile-nav" id="mobile-nav" aria-label="导航" lang="zh-CN">
   <div class="site-bar">
     <Brand label={logo} />
     <form method="dialog"><button class="icon-btn" aria-label="关闭导航"><Icon name="close" size={22} /></button></form>

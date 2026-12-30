@@ -7,28 +7,38 @@ import ProfileAvatar from '@/components/ui/ProfileAvatar.astro';
 import { getDB } from '@/lib/cloudflare/env';
 import { loadSiteConfig } from '@/lib/settings';
 import { renderMarkdown } from '@/lib/markdown';
+import { aboutPaths, getLocale, languages, locales, t } from '@/lib/i18n';
 
 const config = await loadSiteConfig(await getDB() ?? null);
 const { profile } = config.home;
-const title = config.get('about.title') || '关于我';
-const { html } = await renderMarkdown(config.get('about.content'));
+const locale = getLocale(Astro.url);
+const about = config.about[locale];
+const { html } = await renderMarkdown(about.content);
+Astro.response.headers.set('Content-Language', languages[locale].lang);
 const profiles = [
-  [profile.organizationName, profile.institute],
-  ['星芒研究社', profile.society],
+  [profile.organizationName, about.institute],
+  [t('about.society', locale), about.society],
   ['GitHub', profile.github],
   ['Semantic Scholar', profile.scholar],
   ['ORCID', profile.orcid],
 ];
 ---
-<BaseLayout title={title} description={config.get('site.description')} config={config}>
-  <div class="wrap page-shell">
-    <PageHeading title={title} english="About" />
+<BaseLayout title={about.title} description={about.description} config={config} locale={locale} alternates={aboutPaths}>
+  <div class="wrap page-shell about-page">
+    <PageHeading title={config.about.zh.title} english={config.about.en.title} locale={locale}>
+      <nav class="about-language" aria-label={t('about.language', locale)}>
+        {locales.map(code => (
+          <a href={aboutPaths[code]} lang={languages[code].lang} hreflang={languages[code].lang}
+             aria-current={code === locale ? 'page' : undefined}>{languages[code].label}</a>
+        ))}
+      </nav>
+    </PageHeading>
     <div class="about-grid">
       <div class="prose" set:html={html} />
-      <aside class="profile-panel" aria-label="个人主页">
+      <aside class="profile-panel" aria-label={t('about.profiles', locale)}>
         <ProfileAvatar config={config} size={96} alt={profile.name} />
         <h2>{profile.name}</h2>
-        <p>{profile.role} · {config.get('site.logo_text')}</p>
+        <p>{about.role}{config.get('site.logo_text') && <span> · {config.get('site.logo_text')}</span>}</p>
         {profiles.map(([label, url]) => (
           <a href={url} target="_blank" rel="noopener noreferrer">{label}<Icon name="external" size={15} /></a>
         ))}

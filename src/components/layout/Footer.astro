@@ -8,7 +8,7 @@ const { profile } = config.home;
 const year = String(new Date().getFullYear());
 const notice = config.get('footer.text') || `© ${year} ${config.get('site.title')}`;
 ---
-<footer class="site-footer">
+<footer class="site-footer" lang="zh-CN">
   <div class="wrap">
     <div class="footer-line">
       <Brand label={config.get('site.logo_text') || config.get('site.title')} />

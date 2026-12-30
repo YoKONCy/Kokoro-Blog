@@ -6,7 +6,7 @@ import { getCloudflareEnv } from '../cloudflare/env';
 const bundled: Files = {};
 if (import.meta.env.PROD) {
   const sources = import.meta.glob<string>([
-    '/src/content/site.json', '/src/content/about.md', '/src/content/home.json',
+    '/src/content/site.json', '/src/content/about.md', '/src/content/about.en.md', '/src/content/home.json',
     '/src/content/links.json', '/src/content/blog/**/*.md',
   ], { eager: true, query: '?raw', import: 'default' });
   for (const [name, text] of Object.entries(sources)) {
@@ -89,7 +89,7 @@ export async function saveChanges(db: D1Database, state: CloudState, expected: u
 
 export function problem(error: unknown) {
   if (error instanceof EditConflict) return error.message;
-  if (error instanceof Error && /^(?:site\.json|about\.md|home\.json|links\.json|blog\/|drafts\/|文章路径或标识重复|不支持的内容路径)/.test(error.message)) return error.message;
+  if (error instanceof Error && /^(?:site\.json|about(?:\.en)?\.md|home\.json|links\.json|blog\/|drafts\/|文章路径或标识重复|不支持的内容路径)/.test(error.message)) return error.message;
   console.error('保存内容失败', error);
   return '保存失败，请检查文件权限和数据库配置';
 }

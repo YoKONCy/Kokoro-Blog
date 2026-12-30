@@ -1,10 +1,14 @@
 import { contentOf, getState } from './content/store';
 import type { Home } from './content/model';
+import type { Locale } from './i18n';
 
 export { normalizeAvatarUrl } from './content/model';
 
 export interface SiteConfig {
   home: Home;
+  about: Record<Locale, {
+    title: string; content: string; description: string; role: string; institute: string; society: string;
+  }>;
   get(key: string): string;
   getCommentLimit(): { maxCount: number; windowSeconds: number };
   getAll(): Record<string, string>;
@@ -12,7 +16,8 @@ export interface SiteConfig {
 
 /** 只向模板提供公开内容，登录凭据不属于站点文案。 */
 export async function loadSiteConfig(db: D1Database | null): Promise<SiteConfig> {
-  const { home, site, about } = contentOf(await getState(db));
+  const { home, site, about, aboutEn } = contentOf(await getState(db));
+  const { profile } = home;
   const values: Record<string, string> = {
     ...site,
     'about.title': about.title,
@@ -22,6 +27,15 @@ export async function loadSiteConfig(db: D1Database | null): Promise<SiteConfig>
   };
   return {
     home,
+    about: {
+      zh: {
+        title: about.title, content: about.content, description: site['site.description'],
+        role: profile.role, institute: profile.institute, society: profile.society,
+      },
+      en: {
+        ...aboutEn, institute: aboutEn.institute ?? profile.institute, society: aboutEn.society ?? profile.society,
+      },
+    },
     get: key => values[key] ?? '',
     getCommentLimit: () => ({
       maxCount: Number(site['comment.tpm_limit']),

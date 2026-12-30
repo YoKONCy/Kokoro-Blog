@@ -85,11 +85,57 @@
 .friends a > div { flex: 1; overflow-wrap: anywhere; }
 .friends img { border-radius: 50%; object-fit: cover; aspect-ratio: 1; }
 .friends h2 { font-size: 1.2rem; }
+.about-language {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: .9rem;
+  color: var(--color-text-muted);
+  font-size: .9rem;
+}
+.about-language a {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  white-space: nowrap;
+}
+.about-language a + a::before {
+  content: "";
+  position: absolute;
+  left: -.45rem;
+  width: 1px;
+  height: .9em;
+  transform: skew(-18deg);
+  background: var(--rule);
+}
+.about-language a:hover, .about-language a[aria-current] { color: var(--gold); }
+.about-language a[aria-current] { font-weight: 600; }
+.about-language a[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: .08rem;
+  width: .32rem;
+  height: .32rem;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.about-page .page-english:lang(zh) { font-style: normal; letter-spacing: .07em; padding-top: 0; }
+.about-page .page-english { white-space: nowrap; }
 .about-grid { display: grid; grid-template-columns: minmax(0,1fr) 215px; gap: 9%; align-items: start; }
+.about-grid .prose:lang(en) { font: 410 clamp(1.15rem, 1.6vw, 1.33rem)/1.7 var(--font-display); text-wrap: pretty; }
+.about-page .profile-panel a { overflow-wrap: anywhere; }
+@media (max-width: 530px) {
+  .about-page .page-english { display: none; }
+  .about-page .page-heading { column-gap: .85rem; }
+  .about-language { margin-inline-start: auto; }
+}
 .profile-panel .profile-avatar { margin: .25rem 0 1.5rem .27rem; outline-offset: 4px; }
 .profile-panel { border-top: 1px solid var(--gold); padding-top: 1.4rem; }
 .profile-panel h2 { font: 400 2.38rem/1.15 "Allura", var(--font-display); color: var(--gold); }
-.profile-panel p { color: var(--color-text-muted); font-size: .9rem; margin: .4rem 0 1.25rem; }
+.profile-panel p { color: var(--color-text-muted); font-size: .9rem; margin: .4rem 0 1.25rem; text-wrap: balance; }
+.profile-panel p span { white-space: nowrap; }
 .profile-panel a { display: flex; justify-content: space-between; align-items: center; gap: .45rem; padding-block: .7rem; font-size: .92rem; border-top: 1px solid var(--rule); }
 @media (max-width: 760px) {
   .about-grid, .friends { grid-template-columns: 1fr; row-gap: 0; }

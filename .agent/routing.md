@@ -10,8 +10,8 @@
 | `/blog` | 文章列表 | SSR | D1 查询已发布文章 |
 | `/blog/2026/post-slug` | 文章详情 | SSR | D1 查询 + 运行时 Markdown 渲染 |
 | `/blog/tag/astro` | 标签筛选 | SSR | D1 按标签查询 |
-| `/about` | 关于 | SSR | site_settings 读取内容 + Markdown 渲染 |
-| `/links` | 友链 | SSR | D1 查询友链列表（待实现） |
+| `/about`、`/about?lang=en` | 关于 | SSR | 分别渲染 `about.md` 和 `about.en.md` |
+| `/links` | 友链 | SSR | 读取 `links.json` 和已发布的后台修改 |
 | `/search?q=keyword` | 搜索结果 | SSR | D1 FTS5 全文搜索 |
 | `/rss.xml` | RSS | SSG | |
 

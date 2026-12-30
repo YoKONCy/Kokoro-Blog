@@ -2,7 +2,7 @@
  * SEO 工具函数
  */
 import type { SiteConfig } from './settings';
-import { t as _t } from '@/lib/i18n';
+import { languages, t as _t, type Locale } from '@/lib/i18n';
 
 export interface SEOProps {
   title: string;
@@ -15,6 +15,8 @@ export interface SEOProps {
     author?: string;
   };
   canonicalUrl?: string;
+  locale?: Locale;
+  alternates?: Record<Locale, string>;
   noindex?: boolean;
 }
 
@@ -27,7 +29,7 @@ export const SITE = {
   get title() { return _t('site.title'); },
   get description() { return _t('site.description'); },
   author: 'Wenxuan Xiao',
-  locale: 'zh-CN',
+  locale: languages.zh.lang,
   ogImage: '/images/study.webp',
 } as const;
 

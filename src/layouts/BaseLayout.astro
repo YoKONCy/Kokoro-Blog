@@ -12,6 +12,7 @@ import LoadingBar from '@/components/ui/LoadingBar.astro';
 import { loadSiteConfig, type SiteConfig } from '@/lib/settings';
 import { getDB } from '@/lib/cloudflare/env';
 import type { SEOProps } from '@/lib/seo';
+import { languages, t } from '@/lib/i18n';
 
 import '@/styles/global.css';
 import '@/styles/layout.css';
@@ -30,12 +31,13 @@ interface Props extends SEOProps {
 }
 
 const { hideHeaderFooter = false, config: supplied, ...seoProps } = Astro.props;
+const locale = seoProps.locale ?? 'zh';
 const config = supplied ?? await loadSiteConfig(hideHeaderFooter ? null : await getDB() ?? null);
 const home = Astro.url.pathname === '/';
 const hasMarkdown = !!seoProps.article || Astro.url.pathname.replace(/\/$/, '') === '/about' || hideHeaderFooter;
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang={languages[locale].lang}>
   <head>
     <BaseHead {...seoProps} config={config} />
     <ClientRouter />
@@ -43,7 +45,7 @@ const hasMarkdown = !!seoProps.article || Astro.url.pathname.replace(/\/$/, '') 
   <body class:list={{ 'is-home': home }}>
     {!hideHeaderFooter && (
       <>
-        <a class="skip-link" href="#main-content">跳到正文</a>
+        <a class="skip-link" href="#main-content">{t('common.skip', locale)}</a>
         <Header config={config} />
       </>
     )}

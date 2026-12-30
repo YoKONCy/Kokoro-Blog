@@ -4,5 +4,5 @@
 import type zh from './locales/zh';
 
 export type TranslationKey = keyof typeof zh;
-export type Locale = 'zh'; // 未来扩展: 'zh' | 'en' | 'ja'
+export type Locale = 'zh' | 'en';
 export type Messages = Record<TranslationKey, string>;
